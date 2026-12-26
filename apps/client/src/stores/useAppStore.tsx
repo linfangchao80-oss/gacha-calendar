@@ -18,6 +18,7 @@ import {
   type NotificationPermissionState,
   type ReconcileSummary,
 } from '@/platform/notifications';
+import { isTauriDesktop, listenTraySyncEvent } from '@/platform/tauriRuntime';
 import {
   publishWidgetSnapshot,
   type WidgetSnapshotPayload,
@@ -145,6 +146,8 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
   const toastSeqRef = useRef(1);
   const prefsRef = useRef(preferences);
   prefsRef.current = preferences;
+  const completionsRef = useRef(completions);
+  completionsRef.current = completions;
   const tzOffsetRef = useRef(new Date().getTimezoneOffset());
 
   const dismissToast = useCallback((id: number) => {
@@ -439,6 +442,53 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
       }
     };
   }, [refreshData, reconcileRemindersNow]);
+
+  // Tauri Windows desktop: tray menu "立即同步数据" bridge
+  useEffect(() => {
+    if (!isTauriDesktop()) return;
+    let disposed = false;
+    let unlistenFn: (() => void) | null = null;
+
+    void listenTraySyncEvent(() => {
+      void refreshData(false).then(() => reconcileRemindersNow(false));
+    }).then((unlisten) => {
+      if (disposed) {
+        unlisten?.();
+      } else {
+        unlistenFn = unlisten;
+      }
+    });
+
+    return () => {
+      disposed = true;
+      unlistenFn?.();
+    };
+  }, [refreshData, reconcileRemindersNow]);
+
+  // Tauri Windows desktop: periodic due-reminder polling & silent tray background sync
+  useEffect(() => {
+    if (!ready || !isTauriDesktop()) return;
+
+    const runPoll = () => {
+      void notificationEngine
+        .pollDesktopReminders(completionsRef.current, Date.now())
+        .then((res) => {
+          if (res && res.fired > 0) {
+            setReconcileSummary(res.summary);
+          }
+        });
+    };
+
+    const pollTimer = window.setInterval(runPoll, 15_000);
+    const bgSyncTimer = window.setInterval(() => {
+      void refreshData(true);
+    }, 30 * 60_000);
+
+    return () => {
+      window.clearInterval(pollTimer);
+      window.clearInterval(bgSyncTimer);
+    };
+  }, [ready, refreshData]);
 
   const persistPrefs = useCallback(async (next: UserPreferences) => {
     setPreferences(next);

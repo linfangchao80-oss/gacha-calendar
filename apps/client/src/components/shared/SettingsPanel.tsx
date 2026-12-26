@@ -6,6 +6,7 @@ import {
   Download,
   FlaskConical,
   Link2,
+  Monitor,
   Moon,
   RefreshCw,
   ShieldCheck,
@@ -14,6 +15,11 @@ import {
   Upload,
 } from 'lucide-react';
 import { CATEGORIES_REGISTRY } from '@/config/categories';
+import {
+  getAutostartEnabled,
+  isTauriDesktop,
+  setAutostartEnabled,
+} from '@/platform/tauriRuntime';
 import {
   BUILD_TIME_EVENTS_URL,
   REMOTE_DATA_TEMPLATES,
@@ -48,14 +54,43 @@ export const SettingsPanel: React.FC = () => {
     showToast,
   } = useAppStore();
 
+  const isDesktop = isTauriDesktop();
   const [urlDraft, setUrlDraft] = useState(preferences.remoteDataUrl);
   const [repoSlug, setRepoSlug] = useState('');
   const [webdavStatus, setWebdavStatus] = useState<string>('');
+  const [autostartEnabled, setAutostartState] = useState(false);
+  const [autostartLoaded, setAutostartLoaded] = useState(false);
+  const [autostartBusy, setAutostartBusy] = useState(false);
   const fileInputRef = useRef<HTMLInputElement>(null);
 
   useEffect(() => {
     setUrlDraft(preferences.remoteDataUrl);
   }, [preferences.remoteDataUrl]);
+
+  useEffect(() => {
+    if (!isDesktop) return;
+    let active = true;
+    void getAutostartEnabled().then((enabled) => {
+      if (!active) return;
+      setAutostartState(enabled);
+      setAutostartLoaded(true);
+    });
+    return () => {
+      active = false;
+    };
+  }, [isDesktop]);
+
+  const handleToggleAutostart = async (next: boolean) => {
+    if (!isDesktop || autostartBusy) return;
+    setAutostartBusy(true);
+    try {
+      const res = await setAutostartEnabled(next);
+      setAutostartState(res.enabled);
+      showToast(res.message, res.ok ? 'success' : 'warning');
+    } finally {
+      setAutostartBusy(false);
+    }
+  };
 
   const resolvedSource = resolveDataSource(preferences.remoteDataUrl);
 
@@ -161,6 +196,40 @@ export const SettingsPanel: React.FC = () => {
           })}
         </div>
       </section>
+
+      {/* 1.5 Desktop-only Windows tray & silent autostart (hidden on Web & Android) */}
+      {isDesktop && (
+        <section className="rounded-2xl border border-line bg-surface p-4">
+          <div className="flex items-center gap-2">
+            <Monitor className="h-4 w-4 text-brand" />
+            <h3 className="text-sm font-semibold text-ink">Windows 桌面与系统托盘</h3>
+          </div>
+          <p className="mt-0.5 text-xs text-ink-muted">
+            点击窗口关闭按钮（×）会最小化到 Windows 系统托盘继续常驻守护提醒；右键托盘图标可「打开主界面 / 立即同步数据 / 退出」
+          </p>
+
+          <div className="mt-3 flex items-center justify-between gap-3 rounded-xl border border-line bg-subtle/50 p-3">
+            <div className="min-w-0">
+              <div className="text-xs font-semibold text-ink">开机静默启动到托盘</div>
+              <div className="mt-0.5 text-[11px] text-ink-muted">
+                随 Windows 开机自动启动并隐藏至系统托盘（不弹出主窗口），持续守护临期活动与前瞻兑换码提醒
+              </div>
+            </div>
+            <label className="relative inline-flex shrink-0 cursor-pointer items-center">
+              <input
+                type="checkbox"
+                checked={autostartEnabled}
+                disabled={!autostartLoaded || autostartBusy}
+                onChange={(e) => void handleToggleAutostart(e.target.checked)}
+                className="peer sr-only"
+                aria-label="开机静默启动到托盘"
+              />
+              <span className="h-6 w-11 rounded-full bg-line-strong transition-colors peer-checked:bg-brand peer-disabled:opacity-50" />
+              <span className="absolute left-0.5 top-0.5 h-5 w-5 rounded-full bg-white transition-transform peer-checked:translate-x-5" />
+            </label>
+          </div>
+        </section>
+      )}
 
       {/* 2. Production Remote Data Source & Offline Snapshot */}
       <section className="rounded-2xl border border-line bg-surface p-4">

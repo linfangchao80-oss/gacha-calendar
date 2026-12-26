@@ -1,0 +1,23 @@
+[package]
+name = "xunxingli"
+version = "0.1.0"
+description = "巡星历 - 二游活动日历与防错过提醒桌面端"
+authors = ["xunxingli"]
+edition = "2021"
+
+[lib]
+name = "xunxingli_lib"
+crate-type = ["staticlib", "cdylib", "rlib"]
+
+[build-dependencies]
+tauri-build = { version = "2", features = [] }
+
+[dependencies]
+tauri = { version = "2", features = ["tray-icon"] }
+tauri-plugin-notification = "2"
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+
+[target.'cfg(not(any(target_os = "android", target_os = "ios")))'.dependencies]
+tauri-plugin-autostart = "2"
+tauri-plugin-single-instance = "2"

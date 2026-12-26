@@ -53,3 +53,6 @@ Thumbs.db
 .vscode/*
 !.vscode/settings.json
 !.vscode/extensions.json
+# Tauri v2 desktop Rust build outputs & generated schemas
+apps/client/src-tauri/target/
+apps/client/src-tauri/gen/

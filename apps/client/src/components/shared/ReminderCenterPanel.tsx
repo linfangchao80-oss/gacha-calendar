@@ -7,6 +7,7 @@ import {
   Copy,
   FlaskConical,
   LayoutGrid,
+  Monitor,
   RefreshCw,
   Send,
   ShieldAlert,
@@ -130,6 +131,7 @@ export const ReminderCenterPanel: React.FC<{ initialTab?: ReminderTab }> = ({
     { id: 'widget', label: '桌面微件层', icon: <LayoutGrid className="h-3.5 w-3.5" /> },
   ];
 
+  const isDesktopTauri = permissionState?.platform === 'tauri-desktop';
   const notifBadge = permBadge(permissionState?.postNotifications ?? 'unsupported');
   const exactBadge = permBadge(permissionState?.exactAlarm ?? 'unsupported');
 
@@ -186,7 +188,7 @@ export const ReminderCenterPanel: React.FC<{ initialTab?: ReminderTab }> = ({
             <div className="flex flex-wrap items-center justify-between gap-2">
               <div>
                 <h3 className="text-sm font-semibold text-ink">
-                  安卓权限与通道体检
+                  {isDesktopTauri ? 'Windows 桌面通知与托盘体检' : '安卓权限与通道体检'}
                   {permissionState?.isSimulated && (
                     <span className="ml-2 rounded bg-amber-500/15 px-1.5 py-0.5 text-[10px] text-amber-500">
                       DEV 模拟态
@@ -194,7 +196,9 @@ export const ReminderCenterPanel: React.FC<{ initialTab?: ReminderTab }> = ({
                   )}
                 </h3>
                 <p className="mt-0.5 text-xs text-ink-muted">
-                  分离检查 POST_NOTIFICATIONS、通知渠道开关与 Android 12+ SCHEDULE_EXACT_ALARM
+                  {isDesktopTauri
+                    ? '通过 Windows 原生 Toast 通知与系统托盘常驻轮询守护临期活动，打卡取消与幂等去重自动生效'
+                    : '分离检查 POST_NOTIFICATIONS、通知渠道开关与 Android 12+ SCHEDULE_EXACT_ALARM'}
                 </p>
               </div>
               <button
@@ -210,7 +214,9 @@ export const ReminderCenterPanel: React.FC<{ initialTab?: ReminderTab }> = ({
             <div className="mt-3 grid grid-cols-1 gap-2.5 sm:grid-cols-2">
               <div className="rounded-xl border border-line bg-subtle/50 p-3">
                 <div className="flex items-center justify-between text-xs">
-                  <span className="font-medium text-ink">系统通知权限（Android 13+）</span>
+                  <span className="font-medium text-ink">
+                    {isDesktopTauri ? 'Windows 原生通知权限' : '系统通知权限（Android 13+）'}
+                  </span>
                   <span className={`rounded-md px-2 py-0.5 text-[11px] font-semibold ${notifBadge.cls}`}>
                     {notifBadge.label}
                   </span>
@@ -227,35 +233,50 @@ export const ReminderCenterPanel: React.FC<{ initialTab?: ReminderTab }> = ({
                 </button>
               </div>
 
-              <div className="rounded-xl border border-line bg-subtle/50 p-3">
-                <div className="flex items-center justify-between text-xs">
-                  <span className="font-medium text-ink">精确闹钟（SCHEDULE_EXACT_ALARM）</span>
-                  <span className={`rounded-md px-2 py-0.5 text-[11px] font-semibold ${exactBadge.cls}`}>
-                    {exactBadge.label}
-                  </span>
+              {isDesktopTauri ? (
+                <div className="rounded-xl border border-line bg-subtle/50 p-3">
+                  <div className="flex items-center justify-between text-xs">
+                    <span className="font-medium text-ink">系统托盘常驻守护</span>
+                    <span className="rounded-md bg-emerald-500/15 px-2 py-0.5 text-[11px] font-semibold text-emerald-500">
+                      常驻轮询中
+                    </span>
+                  </div>
+                  <p className="mt-1.5 text-[11px] leading-relaxed text-ink-muted">
+                    关闭窗口（×）后程序自动最小化到托盘，定时核对已排程的临期提醒并弹出 Windows 原生通知，已打卡或已送达自动去重。
+                  </p>
                 </div>
-                <div className="mt-1.5 flex items-center justify-between gap-2 text-[11px] text-ink-muted">
-                  <span>启用准点精确闹钟（仅关键节点使用）</span>
-                  <input
-                    type="checkbox"
-                    checked={preferences.exactAlarmEnabled}
-                    onChange={(e) => void setExactAlarmEnabled(e.target.checked)}
-                    className="h-4 w-4 accent-[var(--accent-brand)]"
-                  />
+              ) : (
+                <div className="rounded-xl border border-line bg-subtle/50 p-3">
+                  <div className="flex items-center justify-between text-xs">
+                    <span className="font-medium text-ink">精确闹钟（SCHEDULE_EXACT_ALARM）</span>
+                    <span className={`rounded-md px-2 py-0.5 text-[11px] font-semibold ${exactBadge.cls}`}>
+                      {exactBadge.label}
+                    </span>
+                  </div>
+                  <div className="mt-1.5 flex items-center justify-between gap-2 text-[11px] text-ink-muted">
+                    <span>启用准点精确闹钟（仅关键节点使用）</span>
+                    <input
+                      type="checkbox"
+                      checked={preferences.exactAlarmEnabled}
+                      onChange={(e) => void setExactAlarmEnabled(e.target.checked)}
+                      className="h-4 w-4 accent-[var(--accent-brand)]"
+                    />
+                  </div>
+                  {preferences.exactAlarmEnabled && (
+                    <button
+                      type="button"
+                      onClick={() => void openExactAlarmSettings()}
+                      className="mt-2 rounded-lg border border-line bg-surface px-2.5 py-1.5 text-xs font-medium text-ink hover:border-brand"
+                    >
+                      去系统开启精确闹钟
+                    </button>
+                  )}
                 </div>
-                {preferences.exactAlarmEnabled && (
-                  <button
-                    type="button"
-                    onClick={() => void openExactAlarmSettings()}
-                    className="mt-2 rounded-lg border border-line bg-surface px-2.5 py-1.5 text-xs font-medium text-ink hover:border-brand"
-                  >
-                    去系统开启精确闹钟
-                  </button>
-                )}
-              </div>
+              )}
             </div>
 
-            {/* 3 Notification Channels */}
+            {/* 3 Notification Channels (Android / Web preview) */}
+            {!isDesktopTauri && (
             <div className="mt-3 rounded-xl border border-line bg-subtle/40 p-3">
               <div className="mb-2 text-xs font-semibold text-ink">
                 Android Notification Channels（3 级隔离通道）
@@ -289,6 +310,7 @@ export const ReminderCenterPanel: React.FC<{ initialTab?: ReminderTab }> = ({
                 })}
               </div>
             </div>
+            )}
 
             <div className="mt-3 flex flex-wrap gap-2">
               <button
@@ -419,7 +441,7 @@ export const ReminderCenterPanel: React.FC<{ initialTab?: ReminderTab }> = ({
                           #{item.notificationId}
                         </span>
                         <span className="rounded bg-subtle px-1.5 py-0.5 text-[10px] text-ink-secondary">
-                          {item.exactUsed ? '精确闹钟' : '非精确'}
+                          {isDesktopTauri ? '桌面托盘提醒' : item.exactUsed ? '精确闹钟' : '非精确'}
                         </span>
                       </div>
                       <div className="mt-1 truncate font-semibold text-ink">
@@ -439,24 +461,44 @@ export const ReminderCenterPanel: React.FC<{ initialTab?: ReminderTab }> = ({
             )}
           </section>
 
-          {/* Chinese ROM Anti-Kill Guidance */}
-          <section className="rounded-2xl border border-line bg-surface p-4 text-xs text-ink-secondary">
-            <div className="flex items-center gap-2 font-semibold text-ink">
-              <Smartphone className="h-4 w-4 text-brand" />
-              <span>国产安卓 ROM 防杀后台与可靠性说明</span>
-            </div>
-            <ul className="mt-2 list-disc space-y-1.5 pl-4 leading-relaxed">
-              <li>
-                <strong>小米 HyperOS / 华为 HarmonyOS / OPPO ColorOS / vivo OriginOS</strong>：请在系统设置中为本应用开启「允许自启动」并将省电策略设为「无限制」，避免锁屏后延迟闹钟。
-              </li>
-              <li>
-                <strong>Android 15 强行停止与重启说明</strong>：手动「强行停止」或设备重启会清空系统 PendingIntent；冷启动或回到前台时本引擎会自动重新对账恢复，<strong>不承诺强停后一定准时触发</strong>。
-              </li>
-              <li>
-                <strong>终极防漏兜底</strong>：对绝不能错过的卡池/商店截止，请一键导出 <code>.ics</code> 交由手机自带系统日历接管提醒。
-              </li>
-            </ul>
-          </section>
+          {/* Platform Reliability Guidance */}
+          {isDesktopTauri ? (
+            <section className="rounded-2xl border border-line bg-surface p-4 text-xs text-ink-secondary">
+              <div className="flex items-center gap-2 font-semibold text-ink">
+                <Monitor className="h-4 w-4 text-brand" />
+                <span>Windows 桌面端常驻提醒与可靠性说明</span>
+              </div>
+              <ul className="mt-2 list-disc space-y-1.5 pl-4 leading-relaxed">
+                <li>
+                  <strong>最小化到系统托盘</strong>：点击窗口关闭按钮（×）不会退出进程，程序会驻留任务栏托盘持续守护临期活动，并每 30 分钟静默刷新一次远端数据。
+                </li>
+                <li>
+                  <strong>开机静默自启</strong>：可在「通用设置与备份 → Windows 桌面与系统托盘」开启开机静默启动到托盘；若开启了 Windows 专注助手（勿扰模式），通知将暂存至右下角通知中心。
+                </li>
+                <li>
+                  <strong>跨设备防漏兜底</strong>：离开电脑时建议配合安卓客户端、Webhook 推送或导出 <code>.ics</code> 写入系统日历。
+                </li>
+              </ul>
+            </section>
+          ) : (
+            <section className="rounded-2xl border border-line bg-surface p-4 text-xs text-ink-secondary">
+              <div className="flex items-center gap-2 font-semibold text-ink">
+                <Smartphone className="h-4 w-4 text-brand" />
+                <span>国产安卓 ROM 防杀后台与可靠性说明</span>
+              </div>
+              <ul className="mt-2 list-disc space-y-1.5 pl-4 leading-relaxed">
+                <li>
+                  <strong>小米 HyperOS / 华为 HarmonyOS / OPPO ColorOS / vivo OriginOS</strong>：请在系统设置中为本应用开启「允许自启动」并将省电策略设为「无限制」，避免锁屏后延迟闹钟。
+                </li>
+                <li>
+                  <strong>Android 15 强行停止与重启说明</strong>：手动「强行停止」或设备重启会清空系统 PendingIntent；冷启动或回到前台时本引擎会自动重新对账恢复，<strong>不承诺强停后一定准时触发</strong>。
+                </li>
+                <li>
+                  <strong>终极防漏兜底</strong>：对绝不能错过的卡池/商店截止，请一键导出 <code>.ics</code> 交由手机自带系统日历接管提醒。
+                </li>
+              </ul>
+            </section>
+          )}
         </div>
       )}
 

@@ -76,6 +76,8 @@ export interface ReminderPersistedState {
   idMap: Record<string, number>;
   ledger: Record<string, ScheduledLedgerEntry>;
   deliveredRedeemKeys: Record<string, number>;
+  /** Idempotent delivery dedup ledger keyed by `${logicalKey}@${triggerAtMs}` */
+  deliveredKeys: Record<string, number>;
   lastReconciledAt: string | null;
   degradedToInexact: boolean;
   degradeReason: string | null;
@@ -86,10 +88,15 @@ export function createEmptyReminderState(): ReminderPersistedState {
     idMap: {},
     ledger: {},
     deliveredRedeemKeys: {},
+    deliveredKeys: {},
     lastReconciledAt: null,
     degradedToInexact: false,
     degradeReason: null,
   };
+}
+
+export function buildDeliveryDedupKey(logicalKey: string, triggerAtMs: number): string {
+  return `${logicalKey}@${triggerAtMs}`;
 }
 
 const ID_MIN = 100_000;

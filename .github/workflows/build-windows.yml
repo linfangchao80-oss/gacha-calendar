@@ -1,0 +1,144 @@
+name: Build Windows Desktop
+
+on:
+  workflow_dispatch:
+    inputs:
+      events_url:
+        description: '可选：覆盖内嵌到 Windows 客户端的远端 events.json HTTPS 地址（留空则读取仓库变量 EVENTS_JSON_URL 或默认 data 分支 RAW）'
+        required: false
+        type: string
+        default: ''
+  push:
+    tags:
+      - 'v*'
+
+permissions:
+  contents: write
+
+concurrency:
+  group: windows-desktop-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build-windows:
+    name: Build Tauri Windows Desktop (NSIS & MSI)
+    runs-on: windows-latest
+    timeout-minutes: 45
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js 22
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: 'npm'
+
+      - name: Setup Rust stable toolchain
+        uses: dtolnay/rust-toolchain@stable
+
+      - name: Setup Cargo cache
+        uses: swatinem/rust-cache@v2
+        with:
+          workspaces: './apps/client/src-tauri -> target'
+
+      - name: Install npm workspace dependencies
+        run: npm ci
+
+      - name: Resolve build metadata and VITE_EVENTS_URL
+        id: meta
+        shell: bash
+        env:
+          INPUT_EVENTS_URL: ${{ github.event.inputs.events_url }}
+          VAR_EVENTS_URL: ${{ vars.EVENTS_JSON_URL }}
+        run: |
+          if [ -n "$INPUT_EVENTS_URL" ]; then
+            EVENTS_URL="$INPUT_EVENTS_URL"
+          elif [ -n "$VAR_EVENTS_URL" ]; then
+            EVENTS_URL="$VAR_EVENTS_URL"
+          else
+            EVENTS_URL="https://raw.githubusercontent.com/${GITHUB_REPOSITORY}/data/packages/data-engine/output/events.json"
+          fi
+
+          if [[ "$GITHUB_REF" == refs/tags/v* ]]; then
+            VERSION_NAME="${GITHUB_REF_NAME#v}"
+            IS_TAG="true"
+            if [[ "$VERSION_NAME" =~ ^([0-9]+\.[0-9]+\.[0-9]+) ]]; then
+              BUNDLE_VERSION="${BASH_REMATCH[1]}"
+            else
+              BUNDLE_VERSION="0.1.0"
+            fi
+          else
+            VERSION_NAME="0.1.0-build.${GITHUB_RUN_NUMBER}"
+            IS_TAG="false"
+            BUNDLE_VERSION="0.1.0"
+          fi
+
+          echo "events_url=${EVENTS_URL}" >> "$GITHUB_OUTPUT"
+          echo "version_name=${VERSION_NAME}" >> "$GITHUB_OUTPUT"
+          echo "bundle_version=${BUNDLE_VERSION}" >> "$GITHUB_OUTPUT"
+          echo "is_tag=${IS_TAG}" >> "$GITHUB_OUTPUT"
+          echo "Resolved VITE_EVENTS_URL=${EVENTS_URL}"
+          echo "Resolved VERSION_NAME=${VERSION_NAME} (bundle=${BUNDLE_VERSION})"
+
+      - name: Typecheck shared contract and client
+        shell: bash
+        run: |
+          npm run typecheck:shared
+          npm --workspace=@gacha-calendar/client run typecheck
+
+      - name: Build Windows installers (NSIS .exe & WiX .msi)
+        working-directory: apps/client
+        shell: pwsh
+        env:
+          VITE_EVENTS_URL: ${{ steps.meta.outputs.events_url }}
+          BUNDLE_VERSION: ${{ steps.meta.outputs.bundle_version }}
+        run: |
+          $overridePath = Join-Path $env:RUNNER_TEMP 'tauri-ci-override.json'
+          $env:OVERRIDE_PATH = $overridePath
+          node -e "require('fs').writeFileSync(process.env.OVERRIDE_PATH, JSON.stringify({ version: process.env.BUNDLE_VERSION }))"
+          npx tauri build --config $overridePath
+
+      - name: Collect and verify Windows installer bundles
+        shell: pwsh
+        env:
+          VERSION_NAME: ${{ steps.meta.outputs.version_name }}
+        run: |
+          $outDir = Join-Path $env:RUNNER_TEMP 'windows-installers'
+          New-Item -ItemType Directory -Force -Path $outDir | Out-Null
+
+          $nsis = Get-ChildItem -Path 'apps/client/src-tauri/target/release/bundle/nsis' -Filter '*.exe' -ErrorAction SilentlyContinue | Select-Object -First 1
+          $msi  = Get-ChildItem -Path 'apps/client/src-tauri/target/release/bundle/msi'  -Filter '*.msi' -ErrorAction SilentlyContinue | Select-Object -First 1
+
+          if (-not $nsis) { throw 'NSIS installer (.exe) was not generated.' }
+          if (-not $msi)  { throw 'WiX MSI installer (.msi) was not generated.' }
+
+          $ver = $env:VERSION_NAME
+          Copy-Item $nsis.FullName (Join-Path $outDir "xunxingli-$ver-x64-setup.exe")
+          Copy-Item $msi.FullName  (Join-Path $outDir "xunxingli-$ver-x64.msi")
+          Get-ChildItem $outDir | Format-Table Name, Length
+
+      - name: Upload Windows installers artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: xunxingli-windows-${{ steps.meta.outputs.version_name }}
+          path: ${{ runner.temp }}/windows-installers/*
+          retention-days: 30
+
+      - name: Publish Windows installers to GitHub Release (on v* tag)
+        if: steps.meta.outputs.is_tag == 'true'
+        shell: bash
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          TAG="${{ github.ref_name }}"
+          RELEASE_DIR="$(cygpath -u "$RUNNER_TEMP")/windows-installers"
+          if gh release view "$TAG" >/dev/null 2>&1; then
+            gh release upload "$TAG" "${RELEASE_DIR}/"*.exe "${RELEASE_DIR}/"*.msi --clobber
+          else
+            gh release create "$TAG" "${RELEASE_DIR}/"*.exe "${RELEASE_DIR}/"*.msi \
+              --title "巡星历 ${TAG}" \
+              --notes "自动构建的 Windows 桌面端安装包（NSIS .exe 与 MSI，默认内嵌数据源：${{ steps.meta.outputs.events_url }}，可在应用设置页随时修改）。" \
+            || gh release upload "$TAG" "${RELEASE_DIR}/"*.exe "${RELEASE_DIR}/"*.msi --clobber
+          fi
