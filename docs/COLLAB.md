@@ -2,7 +2,7 @@
 
 > **维护者**：主程（客户端与总架构负责人）
 > **最后更新**：2026-12-26（UTC+8）
-> **当前阶段**：**Phase 2（双端 MVP UI）已启动** — 已吸收 `docs/REVIEW.md` 审查意见，契约锁定 **`1.0.0`** 原样不变，数据引擎与客户端正式进入并行开发。
+> **当前阶段**：**Phase 2（双端 MVP UI）已完成并跑通真实 `events.json` 联调** — `apps/client` 构建、类型校验及 41 条真实事件直读校验全部通过，等待项目负责人验收后进入 Phase 3（安卓本地定时通知、`.ics` 导出与 Webhook 测试）。
 
 ---
 
@@ -12,7 +12,7 @@
 | --- | --- | --- |
 | Phase 1：立项初始化与契约落盘 | **已完成** | 目录初始化、`git init`、`packages/shared/src/types.ts`（`1.0.0`）落盘、`packages/data-engine/` 空置 |
 | 契约交叉审查（`docs/REVIEW.md`） | **已完成并拍板（方案 A）** | 经项目负责人确认：维持 `1.0.0` 原样不动，所有 `1.0.0` 语义与校验共识已写入本文档第 4 节 |
-| Phase 2：双端 MVP UI | **进行中** | 搭建 `apps/client`（桌面甘特图、安卓卡片流、左滑打卡、游戏库筛选、手动录入、IndexedDB 离线缓存、运行时校验、开发期样例开关）；并行等待 `packages/data-engine/output/events.json` 联调 |
+| Phase 2：双端 MVP UI | **已完成（待验收）** | 已交付 `apps/client` 双端自适应 UI、IndexedDB 分表存储、契约运行时校验、开发期样例与故障注入工具；已直读 `packages/data-engine/output/events.json`（41 条事件）通过端到端校验 |
 | Phase 3：全平台提醒与防杀后台 | 待启动 | 接入安卓本地定时通知（分离权限检查 + 差异重排）、`.ics` 导出、Webhook 测试与微件共享层 |
 | Phase 4：安卓 APK 构建 | 待启动 | Capacitor Android 配置完善，优先使用 GitHub Actions 云端打包 |
 

@@ -1,0 +1,18 @@
+{
+  "name": "巡星历 · 二游活动日历",
+  "short_name": "巡星历",
+  "description": "米哈游全系与B站国服二游活动甘特图时间轴与防错过提醒",
+  "start_url": "./",
+  "display": "standalone",
+  "background_color": "#000000",
+  "theme_color": "#0F766E",
+  "lang": "zh-CN",
+  "icons": [
+    {
+      "src": "./icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}
