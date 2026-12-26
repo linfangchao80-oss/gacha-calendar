@@ -87,3 +87,36 @@ Test-Json -Json (Get-Content -LiteralPath output/events.json -Raw -Encoding UTF8
 - `mock_events.py` 为八款游戏生成样例。`notes` 以“【模拟数据】”开头，ID 的第三段以 `mock-` 开头。仅用于联调，客户端业务逻辑请按契约字段处理。
 - FGO 和碧蓝各有一组活动及同期开门、晚七天关闭的商店。另有两条紧急商店样例，一个在 04:00 关闭，另一个在 16:00 关闭，始终有至少一个不足 24 小时的截止样例。周三、周四各有一条未来维护。
 - 前瞻的 `endTime` 表示直播结束。仅该类事件包含 `redeemCodes`，测试码截止时间写在 `notes` 中，`sourceUrl` 指向往期公告，仅用于跳转测试。维护只生成有预计结束时间的样例。
+
+## GitHub 仓库启用步骤与最终 `events.json` 访问链接格式
+
+### 首次启用
+
+1. 在**公开仓库**的默认分支中包含 `.github/workflows/update-events.yml`、`packages/data-engine/` 的源代码与依赖清单，以及 `packages/shared/src/types.ts`。工作流使用标准 `ubuntu-24.04` 和 Python 3.12，公开仓库的标准托管运行器[免计费](https://docs.github.com/en/actions/concepts/billing-and-usage)。无需自建服务。私有仓库的原始文件链接无法免鉴权使用。
+2. 在 **Settings → Actions → General** 中启用 Actions，允许官方 checkout、setup-python、github-script。发布任务给内置 `GITHUB_TOKEN` 申请 `contents: write`，请确认组织策略和分支规则允许自动创建、更新 `data`。不需要个人访问令牌。保留 `data` 作为专用数据分支，勿设为默认分支。首次运行无需预建分支。
+3. 在 **Actions → Update game events → Run workflow** 选择默认分支，首次建议勾选 `refresh`。此选项绕过 15 分钟缓存，仍保留失败降级。其他分支上的手动运行会跳过发布。无需配置 LLM，默认不产生模型费用。如需启用，将 `EVENTS_LLM_API_KEY` 存为 Actions Secret，`EVENTS_LLM_URL` 和 `EVENTS_LLM_MODEL` 存为 Actions Variables。启用后可能产生模型服务费用。
+4. 等待运行成功，检查日志中每款游戏的状态和最后的发布地址。用未登录浏览器打开 RAW 链接，核对 `schemaVersion` 为 `1.0.0`、`generatedAt` 已更新且 `events` 非空。将链接填入客户端设置，或构建时使用仓库变量 `EVENTS_JSON_URL` / 本地变量 `VITE_EVENTS_URL`。无需开启 GitHub Pages。
+
+### 定时、缓存与失败保护
+
+- `17 */4 * * *` 使用 UTC，对应北京时间每天 00:17、04:17、08:17、12:17、16:17、20:17。定时任务使用默认分支，繁忙时可能延后。公开仓库长期不活跃时，请检查 Actions 中的[定时工作流启用状态](https://docs.github.com/en/actions/how-tos/manage-workflow-runs/disable-and-enable-workflows)。
+- 每次从 `data` 同一版本读取上次输出与 `packages/data-engine/.cache/<gameId>.json`。单款失败优先沿用该游戏未过期记录，缓存缺失时使用上次输出。首次运行尚无历史数据的游戏可能暂缺。全部来源不可用且没有新鲜缓存时，或测试、校验失败时，不更新分支。
+- 初次发布创建无父提交的独立 `data` 历史。此后仅向该分支非强制更新，一次发布同时包含校验通过的快照与各游戏有效缓存。缓存与输出在公开仓库中均为公开数据，只包含日程契约字段。不会发布密钥、虚拟环境、公告原文或整个工作目录。
+
+### 客户端访问链接
+
+将 `<owner>` 和 `<repo>` 换成实际的 GitHub 用户名或组织名、仓库名。以下路径与桌面端及安卓端预置模板一致。
+
+**GitHub RAW 主地址**
+
+```text
+https://raw.githubusercontent.com/<owner>/<repo>/data/packages/data-engine/output/events.json
+```
+
+**jsDelivr 备用地址**
+
+```text
+https://cdn.jsdelivr.net/gh/<owner>/<repo>@data/packages/data-engine/output/events.json
+```
+
+国内访问 RAW 不稳定时可在客户端切换至备用地址。[jsDelivr](https://www.jsdelivr.com/) 的分支缓存可能延迟刷新，实际可用性取决于所在网络。比较两端的 `generatedAt` 可判断是否命中旧缓存。
