@@ -1,0 +1,51 @@
+{
+  "schemaVersion": "1.0.0",
+  "generatedAt": "2026-12-26T19:08:43+08:00",
+  "events": [
+    {
+      "id": "zzz:event:official-168437",
+      "gameId": "zzz",
+      "category": "event",
+      "title": "「满格音浪大作战」活动说明",
+      "startTime": "2026-12-23T10:00:00+08:00",
+      "endTime": "2027-01-12T04:00:00+08:00",
+      "sourceUrl": "https://zzz.mihoyo.com/news/168437"
+    },
+    {
+      "id": "zzz:event:official-168436",
+      "gameId": "zzz",
+      "category": "event",
+      "title": "「星途赴约」活动说明",
+      "startTime": "2026-12-23T10:00:00+08:00",
+      "endTime": "2027-01-12T04:00:00+08:00",
+      "sourceUrl": "https://zzz.mihoyo.com/news/168436"
+    },
+    {
+      "id": "zzz:event:official-168434",
+      "gameId": "zzz",
+      "category": "event",
+      "title": "「『嗯呢』从天降」活动说明",
+      "startTime": "2026-12-23T10:00:00+08:00",
+      "endTime": "2027-01-12T04:00:00+08:00",
+      "sourceUrl": "https://zzz.mihoyo.com/news/168434"
+    },
+    {
+      "id": "zzz:event:official-168330",
+      "gameId": "zzz",
+      "category": "event",
+      "title": "「心意不可思议！」活动说明",
+      "startTime": "2026-12-16T10:00:00+08:00",
+      "endTime": "2027-01-04T04:00:00+08:00",
+      "sourceUrl": "https://zzz.mihoyo.com/news/168330"
+    },
+    {
+      "id": "zzz:event:official-167673",
+      "gameId": "zzz",
+      "category": "event",
+      "title": "「畅所欲言茶话会!」活动说明",
+      "startTime": "2026-12-09T10:00:00+08:00",
+      "endTime": "2027-01-04T04:00:00+08:00",
+      "sourceUrl": "https://zzz.mihoyo.com/news/167673"
+    }
+  ]
+}

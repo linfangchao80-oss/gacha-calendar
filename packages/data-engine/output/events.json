@@ -1,0 +1,511 @@
+{
+  "schemaVersion": "1.0.0",
+  "generatedAt": "2026-12-26T19:08:43+08:00",
+  "events": [
+    {
+      "id": "hi3:endgame:superstring:20261225",
+      "gameId": "hi3",
+      "category": "endgame",
+      "title": "超弦空间 · 12月25日开启",
+      "startTime": "2026-12-25T15:00:00+08:00",
+      "endTime": "2026-12-27T22:00:00+08:00",
+      "notes": "国服周期推算，时间为北京时间。临时调整以游戏公告为准。"
+    },
+    {
+      "id": "ggz:gacha:official-20104863",
+      "gameId": "ggz",
+      "category": "gacha",
+      "title": "莱茵的清算",
+      "startTime": "2026-12-17T00:00:00+08:00",
+      "endTime": "2026-12-28T00:00:00+08:00",
+      "sourceUrl": "https://www.benghuai.com/news/?para=1_20104863"
+    },
+    {
+      "id": "hsr:endgame:apocalyptic:20261116",
+      "gameId": "hsr",
+      "category": "endgame",
+      "title": "末日幻影 · 11月16日开启",
+      "startTime": "2026-11-16T04:00:00+08:00",
+      "endTime": "2026-12-28T04:00:00+08:00",
+      "notes": "国服周期推算，时间为北京时间。临时调整以游戏公告为准。"
+    },
+    {
+      "id": "genshin:event:official-168377",
+      "gameId": "genshin",
+      "category": "event",
+      "title": "「详寻殊异之理」活动：差异校对挑战",
+      "startTime": "2026-12-18T10:00:00+08:00",
+      "endTime": "2026-12-28T04:00:00+08:00",
+      "sourceUrl": "https://ys.mihoyo.com/main/news/detail/168377"
+    },
+    {
+      "id": "fgo_cn:gacha:moon-121423",
+      "gameId": "fgo_cn",
+      "category": "gacha",
+      "title": "「第2部 终章」开幕！ 从者全骑推荐召唤",
+      "startTime": "2026-12-10T19:00:00+08:00",
+      "endTime": "2026-12-29T14:00:00+08:00",
+      "sourceUrl": "https://fgo.wiki/w/%E3%80%8C%E7%AC%AC2%E9%83%A8_%E7%BB%88%E7%AB%A0%E3%80%8D%E5%BC%80%E5%B9%95%EF%BC%81_%E4%BB%8E%E8%80%85%E5%85%A8%E9%AA%91%E6%8E%A8%E8%8D%90%E5%8F%AC%E5%94%A4"
+    },
+    {
+      "id": "hi3:endgame:superstring:20261228",
+      "gameId": "hi3",
+      "category": "endgame",
+      "title": "超弦空间 · 12月28日开启",
+      "startTime": "2026-12-28T15:00:00+08:00",
+      "endTime": "2026-12-30T22:00:00+08:00",
+      "notes": "国服周期推算，时间为北京时间。临时调整以游戏公告为准。"
+    },
+    {
+      "id": "azurlane_cn:event:blhx-20261216-8",
+      "gameId": "azurlane_cn",
+      "category": "event",
+      "title": "港区时尚特刊：今天请坠入这场浪漫（上）",
+      "startTime": "2026-12-16T16:00:00+08:00",
+      "endTime": "2026-12-31T00:00:00+08:00",
+      "sourceUrl": "https://wiki.biligame.com/blhx/2026%E5%B9%B412%E6%9C%8816%E6%97%A510:00%E6%B8%AF%E5%8C%BA%E6%94%B9%E5%BB%BA",
+      "notes": "开始时间按当日预计维护结束时间推算，以实际开服为准。"
+    },
+    {
+      "id": "azurlane_cn:event:blhx-20261224-6",
+      "gameId": "azurlane_cn",
+      "category": "event",
+      "title": "铃音寄语",
+      "startTime": "2026-12-24T16:00:00+08:00",
+      "endTime": "2026-12-31T00:00:00+08:00",
+      "sourceUrl": "https://wiki.biligame.com/blhx/2026%E5%B9%B412%E6%9C%8824%E6%97%A510:00%E6%B8%AF%E5%8C%BA%E6%94%B9%E5%BB%BA",
+      "notes": "开始时间按当日预计维护结束时间推算，以实际开服为准。"
+    },
+    {
+      "id": "azurlane_cn:event:blhx-20261224-7",
+      "gameId": "azurlane_cn",
+      "category": "event",
+      "title": "港区时尚特刊：今天请坠入这场浪漫（下）",
+      "startTime": "2026-12-24T16:00:00+08:00",
+      "endTime": "2026-12-31T00:00:00+08:00",
+      "sourceUrl": "https://wiki.biligame.com/blhx/2026%E5%B9%B412%E6%9C%8824%E6%97%A510:00%E6%B8%AF%E5%8C%BA%E6%94%B9%E5%BB%BA",
+      "notes": "开始时间按当日预计维护结束时间推算，以实际开服为准。"
+    },
+    {
+      "id": "tot:event:tap-884137306116587740",
+      "gameId": "tot",
+      "category": "event",
+      "title": "安徽文旅联动活动「逍遥游」即将开启",
+      "startTime": "2026-12-24T11:00:00+08:00",
+      "endTime": "2026-12-31T04:00:00+08:00",
+      "sourceUrl": "https://www.taptap.cn/moment/884137306116587740"
+    },
+    {
+      "id": "ggz:gacha:official-20104862",
+      "gameId": "ggz",
+      "category": "gacha",
+      "title": "少女的心愿",
+      "startTime": "2026-12-17T00:00:00+08:00",
+      "endTime": "2027-01-01T00:00:00+08:00",
+      "sourceUrl": "https://www.benghuai.com/news/?para=1_20104862"
+    },
+    {
+      "id": "ggz:event:official-20104874",
+      "gameId": "ggz",
+      "category": "event",
+      "title": "冬雪无眠",
+      "startTime": "2026-12-18T12:00:00+08:00",
+      "endTime": "2027-01-01T00:00:00+08:00",
+      "sourceUrl": "https://www.benghuai.com/news/?para=1_20104874"
+    },
+    {
+      "id": "genshin:endgame:theater:20261201",
+      "gameId": "genshin",
+      "category": "endgame",
+      "title": "幻想真境剧诗 · 12月01日开启",
+      "startTime": "2026-12-01T04:00:00+08:00",
+      "endTime": "2027-01-01T04:00:00+08:00",
+      "notes": "国服周期推算，时间为北京时间。临时调整以游戏公告为准。"
+    },
+    {
+      "id": "ggz:event:official-20104856",
+      "gameId": "ggz",
+      "category": "event",
+      "title": "幸腹飨宴连登",
+      "startTime": "2026-12-17T04:00:00+08:00",
+      "endTime": "2027-01-01T04:00:00+08:00",
+      "sourceUrl": "https://www.benghuai.com/news/?para=1_20104856"
+    },
+    {
+      "id": "zzz:endgame:deadly:20261218",
+      "gameId": "zzz",
+      "category": "endgame",
+      "title": "危局强袭战 · 12月18日开启",
+      "startTime": "2026-12-18T04:00:00+08:00",
+      "endTime": "2027-01-01T04:00:00+08:00",
+      "notes": "国服周期推算，时间为北京时间。临时调整以游戏公告为准。"
+    },
+    {
+      "id": "hi3:endgame:superstring:20270101",
+      "gameId": "hi3",
+      "category": "endgame",
+      "title": "超弦空间 · 01月01日开启",
+      "startTime": "2027-01-01T15:00:00+08:00",
+      "endTime": "2027-01-03T22:00:00+08:00",
+      "notes": "国服周期推算，时间为北京时间。临时调整以游戏公告为准。"
+    },
+    {
+      "id": "zzz:event:official-167673",
+      "gameId": "zzz",
+      "category": "event",
+      "title": "「畅所欲言茶话会!」活动说明",
+      "startTime": "2026-12-09T10:00:00+08:00",
+      "endTime": "2027-01-04T04:00:00+08:00",
+      "sourceUrl": "https://zzz.mihoyo.com/news/167673"
+    },
+    {
+      "id": "zzz:event:official-168330",
+      "gameId": "zzz",
+      "category": "event",
+      "title": "「心意不可思议！」活动说明",
+      "startTime": "2026-12-16T10:00:00+08:00",
+      "endTime": "2027-01-04T04:00:00+08:00",
+      "sourceUrl": "https://zzz.mihoyo.com/news/168330"
+    },
+    {
+      "id": "genshin:gacha:official-168365",
+      "gameId": "genshin",
+      "category": "gacha",
+      "title": "7.3版本活动祈愿预告第一期",
+      "startTime": "2026-12-16T11:00:00+08:00",
+      "endTime": "2027-01-05T18:00:00+08:00",
+      "sourceUrl": "https://ys.mihoyo.com/main/news/detail/168365",
+      "notes": "开始时间按同日官方预计维护时长推算，以实际开服为准。"
+    },
+    {
+      "id": "hi3:endgame:superstring:20270104",
+      "gameId": "hi3",
+      "category": "endgame",
+      "title": "超弦空间 · 01月04日开启",
+      "startTime": "2027-01-04T15:00:00+08:00",
+      "endTime": "2027-01-06T22:00:00+08:00",
+      "notes": "国服周期推算，时间为北京时间。临时调整以游戏公告为准。"
+    },
+    {
+      "id": "zzz:endgame:shiyu:20261225",
+      "gameId": "zzz",
+      "category": "endgame",
+      "title": "式舆防卫战 · 剧变节点 · 12月25日开启",
+      "startTime": "2026-12-25T04:00:00+08:00",
+      "endTime": "2027-01-08T04:00:00+08:00",
+      "notes": "国服周期推算，时间为北京时间。临时调整以游戏公告为准。"
+    },
+    {
+      "id": "tot:event:tap-885182339469019845",
+      "gameId": "tot",
+      "category": "event",
+      "title": "「故城长燃的薪火」活动系列限时复刻",
+      "startTime": "2026-12-29T11:00:00+08:00",
+      "endTime": "2027-01-08T04:00:00+08:00",
+      "sourceUrl": "https://www.taptap.cn/moment/885182339469019845"
+    },
+    {
+      "id": "tot:gacha:tap-885182089136177317",
+      "gameId": "tot",
+      "category": "gacha",
+      "title": "「故城长燃的薪火」活动女神之影限时复刻",
+      "startTime": "2026-12-29T11:00:00+08:00",
+      "endTime": "2027-01-08T04:00:00+08:00",
+      "sourceUrl": "https://www.taptap.cn/moment/885182089136177317"
+    },
+    {
+      "id": "tot:gacha:tap-884868987857404685",
+      "gameId": "tot",
+      "category": "gacha",
+      "title": "轮替女神之影更新丨左然SSR【影落归声】限时返场",
+      "startTime": "2026-12-25T11:00:00+08:00",
+      "endTime": "2027-01-08T11:00:00+08:00",
+      "sourceUrl": "https://www.taptap.cn/moment/884868987857404685"
+    },
+    {
+      "id": "hi3:event:official-167572",
+      "gameId": "hi3",
+      "category": "event",
+      "title": "白丝绒小姐丨服装限时返场",
+      "startTime": "2026-12-04T12:00:00+08:00",
+      "endTime": "2027-01-08T12:00:00+08:00",
+      "sourceUrl": "https://bh3.mihoyo.com/news/694/167572"
+    },
+    {
+      "id": "hi3:gacha:official-168468",
+      "gameId": "hi3",
+      "category": "gacha",
+      "title": "时光追忆丨服装补给限时开启！",
+      "startTime": "2026-12-25T12:00:00+08:00",
+      "endTime": "2027-01-08T12:00:00+08:00",
+      "sourceUrl": "https://bh3.mihoyo.com/news/694/168468"
+    },
+    {
+      "id": "hi3:endgame:superstring:20270108",
+      "gameId": "hi3",
+      "category": "endgame",
+      "title": "超弦空间 · 01月08日开启",
+      "startTime": "2027-01-08T15:00:00+08:00",
+      "endTime": "2027-01-10T22:00:00+08:00",
+      "notes": "国服周期推算，时间为北京时间。临时调整以游戏公告为准。"
+    },
+    {
+      "id": "hsr:endgame:fiction:20261130",
+      "gameId": "hsr",
+      "category": "endgame",
+      "title": "虚构叙事 · 11月30日开启",
+      "startTime": "2026-11-30T04:00:00+08:00",
+      "endTime": "2027-01-11T04:00:00+08:00",
+      "notes": "国服周期推算，时间为北京时间。临时调整以游戏公告为准。"
+    },
+    {
+      "id": "zzz:event:official-168434",
+      "gameId": "zzz",
+      "category": "event",
+      "title": "「『嗯呢』从天降」活动说明",
+      "startTime": "2026-12-23T10:00:00+08:00",
+      "endTime": "2027-01-12T04:00:00+08:00",
+      "sourceUrl": "https://zzz.mihoyo.com/news/168434"
+    },
+    {
+      "id": "zzz:event:official-168436",
+      "gameId": "zzz",
+      "category": "event",
+      "title": "「星途赴约」活动说明",
+      "startTime": "2026-12-23T10:00:00+08:00",
+      "endTime": "2027-01-12T04:00:00+08:00",
+      "sourceUrl": "https://zzz.mihoyo.com/news/168436"
+    },
+    {
+      "id": "zzz:event:official-168437",
+      "gameId": "zzz",
+      "category": "event",
+      "title": "「满格音浪大作战」活动说明",
+      "startTime": "2026-12-23T10:00:00+08:00",
+      "endTime": "2027-01-12T04:00:00+08:00",
+      "sourceUrl": "https://zzz.mihoyo.com/news/168437"
+    },
+    {
+      "id": "hsr:gacha:official-168449:pool2",
+      "gameId": "hsr",
+      "category": "gacha",
+      "title": "4.8版本活动跃迁（其一） · 第2组",
+      "startTime": "2026-12-23T11:00:00+08:00",
+      "endTime": "2027-01-13T12:00:00+08:00",
+      "sourceUrl": "https://sr.mihoyo.com/news/168449",
+      "notes": "开始时间按同日官方预计维护时长推算，以实际开服为准。"
+    },
+    {
+      "id": "hi3:endgame:superstring:20270111",
+      "gameId": "hi3",
+      "category": "endgame",
+      "title": "超弦空间 · 01月11日开启",
+      "startTime": "2027-01-11T15:00:00+08:00",
+      "endTime": "2027-01-13T22:00:00+08:00",
+      "notes": "国服周期推算，时间为北京时间。临时调整以游戏公告为准。"
+    },
+    {
+      "id": "azurlane_cn:shop:blhx-20261216-exchange",
+      "gameId": "azurlane_cn",
+      "category": "shop",
+      "title": "致我的主角 · 商店兑换",
+      "startTime": "2026-12-16T16:00:00+08:00",
+      "endTime": "2027-01-14T00:00:00+08:00",
+      "sourceUrl": "https://wiki.biligame.com/blhx/2026%E5%B9%B412%E6%9C%8816%E6%97%A510:00%E6%B8%AF%E5%8C%BA%E6%94%B9%E5%BB%BA",
+      "notes": "开始时间按当日预计维护结束时间推算，以实际开服为准。"
+    },
+    {
+      "id": "zzz:endgame:deadly:20270101",
+      "gameId": "zzz",
+      "category": "endgame",
+      "title": "危局强袭战 · 01月01日开启",
+      "startTime": "2027-01-01T04:00:00+08:00",
+      "endTime": "2027-01-15T04:00:00+08:00",
+      "notes": "国服周期推算，时间为北京时间。临时调整以游戏公告为准。"
+    },
+    {
+      "id": "genshin:endgame:abyss:20261216",
+      "gameId": "genshin",
+      "category": "endgame",
+      "title": "深境螺旋 · 12月16日开启",
+      "startTime": "2026-12-16T04:00:00+08:00",
+      "endTime": "2027-01-16T04:00:00+08:00",
+      "notes": "国服周期推算，时间为北京时间。临时调整以游戏公告为准。"
+    },
+    {
+      "id": "hi3:endgame:superstring:20270115",
+      "gameId": "hi3",
+      "category": "endgame",
+      "title": "超弦空间 · 01月15日开启",
+      "startTime": "2027-01-15T15:00:00+08:00",
+      "endTime": "2027-01-17T22:00:00+08:00",
+      "notes": "国服周期推算，时间为北京时间。临时调整以游戏公告为准。"
+    },
+    {
+      "id": "hi3:endgame:superstring:20270118",
+      "gameId": "hi3",
+      "category": "endgame",
+      "title": "超弦空间 · 01月18日开启",
+      "startTime": "2027-01-18T15:00:00+08:00",
+      "endTime": "2027-01-20T22:00:00+08:00",
+      "notes": "国服周期推算，时间为北京时间。临时调整以游戏公告为准。"
+    },
+    {
+      "id": "zzz:endgame:shiyu:20270108",
+      "gameId": "zzz",
+      "category": "endgame",
+      "title": "式舆防卫战 · 剧变节点 · 01月08日开启",
+      "startTime": "2027-01-08T04:00:00+08:00",
+      "endTime": "2027-01-22T04:00:00+08:00",
+      "notes": "国服周期推算，时间为北京时间。临时调整以游戏公告为准。"
+    },
+    {
+      "id": "hi3:endgame:superstring:20270122",
+      "gameId": "hi3",
+      "category": "endgame",
+      "title": "超弦空间 · 01月22日开启",
+      "startTime": "2027-01-22T15:00:00+08:00",
+      "endTime": "2027-01-24T22:00:00+08:00",
+      "notes": "国服周期推算，时间为北京时间。临时调整以游戏公告为准。"
+    },
+    {
+      "id": "hsr:endgame:chaos:20261214",
+      "gameId": "hsr",
+      "category": "endgame",
+      "title": "混沌回忆 · 12月14日开启",
+      "startTime": "2026-12-14T04:00:00+08:00",
+      "endTime": "2027-01-25T04:00:00+08:00",
+      "notes": "国服周期推算，时间为北京时间。临时调整以游戏公告为准。"
+    },
+    {
+      "id": "genshin:event:official-168433",
+      "gameId": "genshin",
+      "category": "event",
+      "title": "「幽境危战」活动：紊乱地脉挑战",
+      "startTime": "2026-12-23T10:00:00+08:00",
+      "endTime": "2027-01-26T04:00:00+08:00",
+      "sourceUrl": "https://ys.mihoyo.com/main/news/detail/168433"
+    },
+    {
+      "id": "hi3:endgame:superstring:20270125",
+      "gameId": "hi3",
+      "category": "endgame",
+      "title": "超弦空间 · 01月25日开启",
+      "startTime": "2027-01-25T15:00:00+08:00",
+      "endTime": "2027-01-27T22:00:00+08:00",
+      "notes": "国服周期推算，时间为北京时间。临时调整以游戏公告为准。"
+    },
+    {
+      "id": "hi3:event:official-168364",
+      "gameId": "hi3",
+      "category": "event",
+      "title": "一槌定暴富！丨参与活动获取水晶、根源棱镜等奖励！",
+      "startTime": "2026-12-17T10:00:00+08:00",
+      "endTime": "2027-01-28T04:00:00+08:00",
+      "sourceUrl": "https://bh3.mihoyo.com/news/694/168364"
+    },
+    {
+      "id": "zzz:endgame:deadly:20270115",
+      "gameId": "zzz",
+      "category": "endgame",
+      "title": "危局强袭战 · 01月15日开启",
+      "startTime": "2027-01-15T04:00:00+08:00",
+      "endTime": "2027-01-29T04:00:00+08:00",
+      "notes": "国服周期推算，时间为北京时间。临时调整以游戏公告为准。"
+    },
+    {
+      "id": "hsr:event:official-168423",
+      "gameId": "hsr",
+      "category": "event",
+      "title": "4.8版本「无名勋礼」更新",
+      "startTime": "2026-12-23T11:00:00+08:00",
+      "endTime": "2027-02-01T04:00:00+08:00",
+      "sourceUrl": "https://sr.mihoyo.com/news/168423",
+      "notes": "开始时间按同日官方预计维护时长推算，以实际开服为准。"
+    },
+    {
+      "id": "hsr:event:official-168450",
+      "gameId": "hsr",
+      "category": "event",
+      "title": "「二相乐园游梦记」活动说明",
+      "startTime": "2026-12-23T11:00:00+08:00",
+      "endTime": "2027-02-01T04:00:00+08:00",
+      "sourceUrl": "https://sr.mihoyo.com/news/168450",
+      "notes": "开始时间按同日官方预计维护时长推算，以实际开服为准。"
+    },
+    {
+      "id": "hsr:gacha:official-168449:pool1",
+      "gameId": "hsr",
+      "category": "gacha",
+      "title": "4.8版本活动跃迁（其一） · 第1组",
+      "startTime": "2026-12-23T11:00:00+08:00",
+      "endTime": "2027-02-01T04:00:00+08:00",
+      "sourceUrl": "https://sr.mihoyo.com/news/168449",
+      "notes": "开始时间按同日官方预计维护时长推算，以实际开服为准。"
+    },
+    {
+      "id": "hsr:shop:official-168290",
+      "gameId": "hsr",
+      "category": "shop",
+      "title": "4.8版本商店上新",
+      "startTime": "2026-12-23T11:00:00+08:00",
+      "endTime": "2027-02-01T04:00:00+08:00",
+      "sourceUrl": "https://sr.mihoyo.com/news/168290",
+      "notes": "开始时间按同日官方预计维护时长推算，以实际开服为准。"
+    },
+    {
+      "id": "genshin:endgame:theater:20270101",
+      "gameId": "genshin",
+      "category": "endgame",
+      "title": "幻想真境剧诗 · 01月01日开启",
+      "startTime": "2027-01-01T04:00:00+08:00",
+      "endTime": "2027-02-01T04:00:00+08:00",
+      "notes": "国服周期推算，时间为北京时间。临时调整以游戏公告为准。"
+    },
+    {
+      "id": "zzz:endgame:shiyu:20270122",
+      "gameId": "zzz",
+      "category": "endgame",
+      "title": "式舆防卫战 · 剧变节点 · 01月22日开启",
+      "startTime": "2027-01-22T04:00:00+08:00",
+      "endTime": "2027-02-05T04:00:00+08:00",
+      "notes": "国服周期推算，时间为北京时间。临时调整以游戏公告为准。"
+    },
+    {
+      "id": "hsr:endgame:apocalyptic:20261228",
+      "gameId": "hsr",
+      "category": "endgame",
+      "title": "末日幻影 · 12月28日开启",
+      "startTime": "2026-12-28T04:00:00+08:00",
+      "endTime": "2027-02-08T04:00:00+08:00",
+      "notes": "国服周期推算，时间为北京时间。临时调整以游戏公告为准。"
+    },
+    {
+      "id": "genshin:endgame:abyss:20270116",
+      "gameId": "genshin",
+      "category": "endgame",
+      "title": "深境螺旋 · 01月16日开启",
+      "startTime": "2027-01-16T04:00:00+08:00",
+      "endTime": "2027-02-16T04:00:00+08:00",
+      "notes": "国服周期推算，时间为北京时间。临时调整以游戏公告为准。"
+    },
+    {
+      "id": "hsr:endgame:fiction:20270111",
+      "gameId": "hsr",
+      "category": "endgame",
+      "title": "虚构叙事 · 01月11日开启",
+      "startTime": "2027-01-11T04:00:00+08:00",
+      "endTime": "2027-02-22T04:00:00+08:00",
+      "notes": "国服周期推算，时间为北京时间。临时调整以游戏公告为准。"
+    },
+    {
+      "id": "hsr:endgame:chaos:20270125",
+      "gameId": "hsr",
+      "category": "endgame",
+      "title": "混沌回忆 · 01月25日开启",
+      "startTime": "2027-01-25T04:00:00+08:00",
+      "endTime": "2027-03-08T04:00:00+08:00",
+      "notes": "国服周期推算，时间为北京时间。临时调整以游戏公告为准。"
+    }
+  ]
+}

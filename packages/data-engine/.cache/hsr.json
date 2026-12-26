@@ -1,0 +1,56 @@
+{
+  "schemaVersion": "1.0.0",
+  "generatedAt": "2026-12-26T19:08:43+08:00",
+  "events": [
+    {
+      "id": "hsr:gacha:official-168449:pool1",
+      "gameId": "hsr",
+      "category": "gacha",
+      "title": "4.8版本活动跃迁（其一） · 第1组",
+      "startTime": "2026-12-23T11:00:00+08:00",
+      "endTime": "2027-02-01T04:00:00+08:00",
+      "sourceUrl": "https://sr.mihoyo.com/news/168449",
+      "notes": "开始时间按同日官方预计维护时长推算，以实际开服为准。"
+    },
+    {
+      "id": "hsr:gacha:official-168449:pool2",
+      "gameId": "hsr",
+      "category": "gacha",
+      "title": "4.8版本活动跃迁（其一） · 第2组",
+      "startTime": "2026-12-23T11:00:00+08:00",
+      "endTime": "2027-01-13T12:00:00+08:00",
+      "sourceUrl": "https://sr.mihoyo.com/news/168449",
+      "notes": "开始时间按同日官方预计维护时长推算，以实际开服为准。"
+    },
+    {
+      "id": "hsr:event:official-168450",
+      "gameId": "hsr",
+      "category": "event",
+      "title": "「二相乐园游梦记」活动说明",
+      "startTime": "2026-12-23T11:00:00+08:00",
+      "endTime": "2027-02-01T04:00:00+08:00",
+      "sourceUrl": "https://sr.mihoyo.com/news/168450",
+      "notes": "开始时间按同日官方预计维护时长推算，以实际开服为准。"
+    },
+    {
+      "id": "hsr:event:official-168423",
+      "gameId": "hsr",
+      "category": "event",
+      "title": "4.8版本「无名勋礼」更新",
+      "startTime": "2026-12-23T11:00:00+08:00",
+      "endTime": "2027-02-01T04:00:00+08:00",
+      "sourceUrl": "https://sr.mihoyo.com/news/168423",
+      "notes": "开始时间按同日官方预计维护时长推算，以实际开服为准。"
+    },
+    {
+      "id": "hsr:shop:official-168290",
+      "gameId": "hsr",
+      "category": "shop",
+      "title": "4.8版本商店上新",
+      "startTime": "2026-12-23T11:00:00+08:00",
+      "endTime": "2027-02-01T04:00:00+08:00",
+      "sourceUrl": "https://sr.mihoyo.com/news/168290",
+      "notes": "开始时间按同日官方预计维护时长推算，以实际开服为准。"
+    }
+  ]
+}

@@ -1,0 +1,33 @@
+{
+  "schemaVersion": "1.0.0",
+  "generatedAt": "2026-12-26T19:08:43+08:00",
+  "events": [
+    {
+      "id": "hi3:gacha:official-168468",
+      "gameId": "hi3",
+      "category": "gacha",
+      "title": "时光追忆丨服装补给限时开启！",
+      "startTime": "2026-12-25T12:00:00+08:00",
+      "endTime": "2027-01-08T12:00:00+08:00",
+      "sourceUrl": "https://bh3.mihoyo.com/news/694/168468"
+    },
+    {
+      "id": "hi3:event:official-168364",
+      "gameId": "hi3",
+      "category": "event",
+      "title": "一槌定暴富！丨参与活动获取水晶、根源棱镜等奖励！",
+      "startTime": "2026-12-17T10:00:00+08:00",
+      "endTime": "2027-01-28T04:00:00+08:00",
+      "sourceUrl": "https://bh3.mihoyo.com/news/694/168364"
+    },
+    {
+      "id": "hi3:event:official-167572",
+      "gameId": "hi3",
+      "category": "event",
+      "title": "白丝绒小姐丨服装限时返场",
+      "startTime": "2026-12-04T12:00:00+08:00",
+      "endTime": "2027-01-08T12:00:00+08:00",
+      "sourceUrl": "https://bh3.mihoyo.com/news/694/167572"
+    }
+  ]
+}

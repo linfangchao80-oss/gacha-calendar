@@ -1,0 +1,42 @@
+{
+  "schemaVersion": "1.0.0",
+  "generatedAt": "2026-12-26T19:08:43+08:00",
+  "events": [
+    {
+      "id": "tot:event:tap-885182339469019845",
+      "gameId": "tot",
+      "category": "event",
+      "title": "「故城长燃的薪火」活动系列限时复刻",
+      "startTime": "2026-12-29T11:00:00+08:00",
+      "endTime": "2027-01-08T04:00:00+08:00",
+      "sourceUrl": "https://www.taptap.cn/moment/885182339469019845"
+    },
+    {
+      "id": "tot:gacha:tap-885182089136177317",
+      "gameId": "tot",
+      "category": "gacha",
+      "title": "「故城长燃的薪火」活动女神之影限时复刻",
+      "startTime": "2026-12-29T11:00:00+08:00",
+      "endTime": "2027-01-08T04:00:00+08:00",
+      "sourceUrl": "https://www.taptap.cn/moment/885182089136177317"
+    },
+    {
+      "id": "tot:gacha:tap-884868987857404685",
+      "gameId": "tot",
+      "category": "gacha",
+      "title": "轮替女神之影更新丨左然SSR【影落归声】限时返场",
+      "startTime": "2026-12-25T11:00:00+08:00",
+      "endTime": "2027-01-08T11:00:00+08:00",
+      "sourceUrl": "https://www.taptap.cn/moment/884868987857404685"
+    },
+    {
+      "id": "tot:event:tap-884137306116587740",
+      "gameId": "tot",
+      "category": "event",
+      "title": "安徽文旅联动活动「逍遥游」即将开启",
+      "startTime": "2026-12-24T11:00:00+08:00",
+      "endTime": "2026-12-31T04:00:00+08:00",
+      "sourceUrl": "https://www.taptap.cn/moment/884137306116587740"
+    }
+  ]
+}

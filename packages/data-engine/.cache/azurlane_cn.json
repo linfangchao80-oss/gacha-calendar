@@ -1,0 +1,46 @@
+{
+  "schemaVersion": "1.0.0",
+  "generatedAt": "2026-12-26T19:08:43+08:00",
+  "events": [
+    {
+      "id": "azurlane_cn:event:blhx-20261224-6",
+      "gameId": "azurlane_cn",
+      "category": "event",
+      "title": "铃音寄语",
+      "startTime": "2026-12-24T16:00:00+08:00",
+      "endTime": "2026-12-31T00:00:00+08:00",
+      "sourceUrl": "https://wiki.biligame.com/blhx/2026%E5%B9%B412%E6%9C%8824%E6%97%A510:00%E6%B8%AF%E5%8C%BA%E6%94%B9%E5%BB%BA",
+      "notes": "开始时间按当日预计维护结束时间推算，以实际开服为准。"
+    },
+    {
+      "id": "azurlane_cn:event:blhx-20261224-7",
+      "gameId": "azurlane_cn",
+      "category": "event",
+      "title": "港区时尚特刊：今天请坠入这场浪漫（下）",
+      "startTime": "2026-12-24T16:00:00+08:00",
+      "endTime": "2026-12-31T00:00:00+08:00",
+      "sourceUrl": "https://wiki.biligame.com/blhx/2026%E5%B9%B412%E6%9C%8824%E6%97%A510:00%E6%B8%AF%E5%8C%BA%E6%94%B9%E5%BB%BA",
+      "notes": "开始时间按当日预计维护结束时间推算，以实际开服为准。"
+    },
+    {
+      "id": "azurlane_cn:shop:blhx-20261216-exchange",
+      "gameId": "azurlane_cn",
+      "category": "shop",
+      "title": "致我的主角 · 商店兑换",
+      "startTime": "2026-12-16T16:00:00+08:00",
+      "endTime": "2027-01-14T00:00:00+08:00",
+      "sourceUrl": "https://wiki.biligame.com/blhx/2026%E5%B9%B412%E6%9C%8816%E6%97%A510:00%E6%B8%AF%E5%8C%BA%E6%94%B9%E5%BB%BA",
+      "notes": "开始时间按当日预计维护结束时间推算，以实际开服为准。"
+    },
+    {
+      "id": "azurlane_cn:event:blhx-20261216-8",
+      "gameId": "azurlane_cn",
+      "category": "event",
+      "title": "港区时尚特刊：今天请坠入这场浪漫（上）",
+      "startTime": "2026-12-16T16:00:00+08:00",
+      "endTime": "2026-12-31T00:00:00+08:00",
+      "sourceUrl": "https://wiki.biligame.com/blhx/2026%E5%B9%B412%E6%9C%8816%E6%97%A510:00%E6%B8%AF%E5%8C%BA%E6%94%B9%E5%BB%BA",
+      "notes": "开始时间按当日预计维护结束时间推算，以实际开服为准。"
+    }
+  ]
+}
