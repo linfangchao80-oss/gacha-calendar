@@ -1,0 +1,15 @@
+{
+  "name": "gacha-calendar-monorepo",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Cross-platform (Desktop + Android) gacha game event calendar and anti-miss reminder app",
+  "workspaces": [
+    "apps/*",
+    "packages/shared"
+  ],
+  "scripts": {
+    "typecheck:shared": "npm --workspace=@gacha-calendar/shared run typecheck",
+    "dev": "npm --workspace=@gacha-calendar/client run dev",
+    "build:client": "npm --workspace=@gacha-calendar/client run build"
+  }
+}
