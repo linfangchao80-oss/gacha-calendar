@@ -22,6 +22,12 @@ pnpm-debug.log*
 *.log
 
 # Python (data-engine virtualenvs & caches)
+# Data-engine local virtualenv & runtime caches (keep output/events.json & source)
+packages/data-engine/.venv/
+packages/data-engine/.cache/
+packages/data-engine/output/*.tmp
+!packages/data-engine/output/events.json
+
 .venv/
 venv/
 __pycache__/

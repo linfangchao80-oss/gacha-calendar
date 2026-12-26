@@ -1,8 +1,46 @@
-# 国服活动数据引擎 · Task 1
+# 国服活动数据引擎 · 契约 1.0.0
+
+## Task 2 真实数据入口
+
+在仓库根目录运行。博物馆主机已有引擎独立虚拟环境。下列命令只需第一行即可生成正式数据，第二行用于跑测试。
+
+```powershell
+& .\packages\data-engine\.venv\Scripts\python.exe -B -X utf8 packages/data-engine/update.py
+& .\packages\data-engine\.venv\Scripts\python.exe -B -X utf8 -m unittest discover -s packages/data-engine -v
+```
+
+首次安装可在引擎目录执行 `python -m venv .venv`，再执行 `python -m pip --python .venv install -r requirements.txt`。使用 Python 3.12。生产入口是 `update.py`，加 `--refresh` 可强制联网，仍启用失败回退。**不要在正式更新时运行 `generate.py`**，它会用联调快照替换同一文件。
+
+### 数据流与恢复
+
+1. `transport.py` 对每个主机的请求开始时间至少间隔 1 秒。只取公开 HTTPS，禁止跳转。连接与读取超时分别为 4 秒、8 秒，设响应体上限。非 200、风控页、上游错误码和解析失败由所属游戏处理，不尝试绕过风控。
+2. `adapters.py` 中的 `ScraperAdapter.collect(http)` 输出公告。下表列出目前的源和覆盖范围。公告列表有条数限制，图片内文字、未披露的时间以及历史全量数据不在当前采集范围内。
+
+| 游戏 | 来源 | 提取范围 |
+| --- | --- | --- |
+| 原神、崩铁、绝区零、崩坏 3 | 四个游戏官网的公开内容频道 | 各取最近 30 条，解析正文时间，崩铁不同跃迁时间段分组 |
+| 未定事件簿 | [TapTap 官方帖子](https://www.taptap.cn/app/172095/topic?type=official) | 首屏活动与女神之影，过滤重复的单张思绪介绍 |
+| 崩坏学园 2 | [官网公告](https://www.benghuai.com/news/) | 活动、祈愿各取前四条候选，跳过问卷 |
+| FGO 国服 | [Mooncell](https://fgo.wiki/w/首页) | 仅首页国服活动和国服卡池，各至多十条，只读详情页北京时间段 |
+| 碧蓝航线国服 | [碧蓝海事局](https://wiki.biligame.com/blhx/首页) | 首页至多三份港区改建公告，分离活动和商店兑换时间 |
+
+3. `notices.py` 按北京时间处理跨年、24:00 和最后可用分钟。公告中仅精确到分钟且以 :59 结束的时间按该分钟可用处理，下一分钟作为排他截止。若只写“更新后”，仅可用同日公告的预计维护计划推算开服，在 `notes` 标明。截止未定、只有开播时刻等不完整记录不生成占位时间，日志列出待复查来源。只发布未过期公告，周期算法另行覆盖 30 天窗口。
+4. `update.py` 每款游戏在 `.cache/<gameId>.json` 保存独立、已校验的 1.0.0 快照，15 分钟内优先复用。中途失败、没有有效记录或同 ID 数据冲突时，丢弃该游戏半成品，保留旧快照中未过期的记录。缓存缺失或损坏时再查上次正式输出，排除 Mock 与旧周期。日志中 live、cache、fallback、missing 分别表示实时、短期缓存、回退、没有可用数据。单游戏成功时以该次完整批次替换旧批次。
+5. 所有来源失败且无新鲜缓存时返回退出码 1，保留旧输出和旧时间戳。否则合并原有 `cycles.py` 结果，严格校验后原子替换 `output/events.json`。顶层 `generatedAt` 只反映组包时间，单游戏最近成功时间见各缓存。临时运行器如需跨次回退，须恢复缓存或上次正式输出。
+
+### 可选 LLM 解析器
+
+`llm_parser.py` 支持传入纯文本公告 `Notice`，由 `LLMParser.parse(game, notice, now)` 返回标准事件数组。默认关闭。启用需同时在进程环境中设置 `EVENTS_LLM_API_KEY`、`EVENTS_LLM_URL`（完整 HTTPS Chat Completions 兼容地址）及 `EVENTS_LLM_MODEL`。不要把密钥写入仓库。
+
+仅在规则未提取到区间且原文有两处明确时间时调用，每次执行最多 4 次。会向配置的服务发送公开公告标题、最多 6000 字的正文及必要的游戏、分类、来源标识与年份。支持裸 JSON 数组或单个 Markdown 代码块。拒绝未知字段、重复键、错误 ID、非原文时间与伪造兑换码，使用 Pydantic 严格类型和现有契约双重检查。失败仅跳过相应解析，链接始终取自适配器。
+
+---
+
+## Task 1 离线模拟数据
 
 客户端联调用。Python 3.12+，只用标准库，无需安装依赖、启动服务或联网。输出含虚构活动与无效测试码，请勿作为正式公告发布。
 
-## 快速开始
+### 生成联调快照
 
 在仓库根目录执行一条命令即可生成或更新数据。
 
@@ -12,10 +50,11 @@ python -B -X utf8 packages/data-engine/generate.py
 
 唯一交付文件为 `packages/data-engine/output/events.json`。按截止时间、开始时间和 ID 排序。每次运行读取一次当前时间，转换为北京时间，精确到秒。生成器先校验，再在输出目录写临时文件并用 `os.replace` 替换，校验或替换失败时保留上次文件。
 
-运行单元测试（同样从仓库根目录执行）。
+仅运行不依赖第三方包的 Task 1 单元测试（同样从仓库根目录执行）。
 
 ```powershell
-python -B -X utf8 -m unittest discover -s packages/data-engine -v
+python -B -X utf8 -m unittest discover -s packages/data-engine -p test_cycles.py -v
+python -B -X utf8 -m unittest discover -s packages/data-engine -p test_engine.py -v
 ```
 
 测试只读对照 `packages/shared/src/types.ts`，检查字段、枚举和时间规则。写入测试在引擎目录内的临时目录进行，不覆盖联调文件。若已安装 PowerShell 7，可额外在引擎目录执行独立 JSON Schema 检查。
