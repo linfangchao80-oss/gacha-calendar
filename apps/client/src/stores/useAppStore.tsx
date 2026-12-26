@@ -7,9 +7,21 @@ import React, {
   useRef,
   useState,
 } from 'react';
+import { App as CapacitorApp } from '@capacitor/app';
+import { Capacitor } from '@capacitor/core';
 import type { EventCategory, GameEvent, GameId } from '@gacha-calendar/shared';
 import { ALL_GAME_IDS } from '@/config/games';
-import { webNotificationAdapter } from '@/platform/notifications';
+import { downloadIcsFile } from '@/platform/icsExport';
+import {
+  notificationEngine,
+  type DevPermissionSimulation,
+  type NotificationPermissionState,
+  type ReconcileSummary,
+} from '@/platform/notifications';
+import {
+  publishWidgetSnapshot,
+  type WidgetSnapshotPayload,
+} from '@/platform/widgetBridge';
 import {
   fetchAndIngestEvents,
   ingestRawPayloadText,
@@ -17,6 +29,7 @@ import {
 } from '@/services/dataSync';
 import { computeEventTiming, type EventTiming } from '@/services/time';
 import { validateManualEventInput, type ManualEventInput } from '@/services/validator';
+import type { WebhookConfig } from '@/services/webhook';
 import {
   clearRemoteSnapshot,
   createDefaultPreferences,
@@ -68,26 +81,45 @@ interface AppContextValue {
   urgentEvents: EnrichedEvent[];
   livestreamCodeEvents: EnrichedEvent[];
   syncStatus: SyncStatus;
+  permissionState: NotificationPermissionState | null;
+  reconcileSummary: ReconcileSummary | null;
+  widgetSnapshot: WidgetSnapshotPayload | null;
   toasts: ToastItem[];
   showToast: (message: string, tone?: ToastItem['tone']) => void;
   dismissToast: (id: number) => void;
   refreshData: (silent?: boolean) => Promise<void>;
+  reconcileRemindersNow: (notifyUser?: boolean) => Promise<void>;
+  refreshWidgetSnapshotNow: (notifyUser?: boolean) => Promise<void>;
+  requestNotificationPermission: () => Promise<void>;
+  openExactAlarmSettings: () => Promise<void>;
+  sendTestNotification: () => Promise<void>;
+  setDevPermissionSimulation: (sim: DevPermissionSimulation | null) => Promise<void>;
+  exportSingleIcs: (event: GameEvent) => void;
+  exportBatchIcs: (scope: 'all' | 'urgent') => void;
   toggleComplete: (eventId: string) => Promise<void>;
-  saveManual: (input: ManualEventInput) => Promise<{ ok: true; event: GameEvent } | { ok: false; message: string }>;
+  saveManual: (
+    input: ManualEventInput,
+  ) => Promise<{ ok: true; event: GameEvent } | { ok: false; message: string }>;
   removeManual: (eventId: string) => Promise<void>;
   toggleGameSubscribed: (gameId: GameId) => Promise<void>;
   setSubscribedGames: (gameIds: GameId[]) => Promise<void>;
   setTheme: (theme: ThemeMode) => Promise<void>;
+  setExactAlarmEnabled: (enabled: boolean) => Promise<void>;
   setRemoteDataUrl: (url: string) => Promise<void>;
   updateReminderPref: (
     category: EventCategory,
     patch: { enabled?: boolean; leadMinutes?: number },
   ) => Promise<void>;
+  updateWebhookConfig: (patch: Partial<WebhookConfig>) => Promise<void>;
   updateWebDavConfig: (patch: Partial<WebDavConfig>) => Promise<void>;
   toggleDevSampleMode: (enabled: boolean) => Promise<void>;
-  runDevFaultTest: (kind: 'htmlErrorPage' | 'incompatibleMajor' | 'olderSnapshot') => Promise<void>;
+  runDevFaultTest: (
+    kind: 'htmlErrorPage' | 'incompatibleMajor' | 'olderSnapshot',
+  ) => Promise<void>;
   exportBackup: () => Promise<string>;
-  importBackup: (jsonText: string) => Promise<{ ok: true; message: string } | { ok: false; message: string }>;
+  importBackup: (
+    jsonText: string,
+  ) => Promise<{ ok: true; message: string } | { ok: false; message: string }>;
 }
 
 const AppContext = createContext<AppContextValue | null>(null);
@@ -104,11 +136,16 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
     state: 'idle',
     message: '准备加载缓存...',
   });
+  const [permissionState, setPermissionState] =
+    useState<NotificationPermissionState | null>(null);
+  const [reconcileSummary, setReconcileSummary] = useState<ReconcileSummary | null>(null);
+  const [widgetSnapshot, setWidgetSnapshot] = useState<WidgetSnapshotPayload | null>(null);
   const [toasts, setToasts] = useState<ToastItem[]>([]);
 
   const toastSeqRef = useRef(1);
   const prefsRef = useRef(preferences);
   prefsRef.current = preferences;
+  const tzOffsetRef = useRef(new Date().getTimezoneOffset());
 
   const dismissToast = useCallback((id: number) => {
     setToasts((prev) => prev.filter((t) => t.id !== id));
@@ -125,7 +162,6 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
     [],
   );
 
-  // Sync theme attribute & theme-color meta tag
   useEffect(() => {
     const root = document.documentElement;
     root.setAttribute('data-theme', preferences.theme);
@@ -142,7 +178,6 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
     }
   }, [preferences.theme]);
 
-  // Tick every 30s to keep countdowns & [startTime, endTime) boundaries accurate
   useEffect(() => {
     const id = window.setInterval(() => setNowMs(Date.now()), 30_000);
     return () => window.clearInterval(id);
@@ -198,10 +233,7 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
           showToast(`同步成功：共 ${outcome.snapshot.payload.events.length} 条活动`, 'success');
         }
       } else if (outcome.ok && !outcome.applied) {
-        setSyncStatus({
-          state: 'warning',
-          message: outcome.message,
-        });
+        setSyncStatus({ state: 'warning', message: outcome.message });
         if (!silent) showToast(outcome.message, 'warning');
       } else {
         setSyncStatus({
@@ -253,54 +285,30 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
     };
   }, [loadDevSamplesIfNeeded, refreshData]);
 
-  // Refresh on reconnect / foreground return per REVIEW.md §3
-  useEffect(() => {
-    const onOnline = () => {
-      setNowMs(Date.now());
-      void refreshData(true);
-    };
-    const onVisibility = () => {
-      if (document.visibilityState === 'visible') {
-        setNowMs(Date.now());
-        void refreshData(true);
-      }
-    };
-    window.addEventListener('online', onOnline);
-    document.addEventListener('visibilitychange', onVisibility);
-    return () => {
-      window.removeEventListener('online', onOnline);
-      document.removeEventListener('visibilitychange', onVisibility);
-    };
-  }, [refreshData]);
-
   const activeSnapshot =
     import.meta.env.DEV && preferences.devSampleMode ? devSampleEvents : snapshot;
 
-  const allEnrichedEvents = useMemo<EnrichedEvent[]>(() => {
+  const mergedRawEvents = useMemo<GameEvent[]>(() => {
     const remoteList = activeSnapshot?.payload.events ?? [];
     const mergedMap = new Map<string, GameEvent>();
+    for (const ev of remoteList) mergedMap.set(ev.id, ev);
+    for (const ev of manualEvents) mergedMap.set(ev.id, { ...ev, isManual: true });
+    return Array.from(mergedMap.values());
+  }, [activeSnapshot, manualEvents]);
 
-    for (const ev of remoteList) {
-      mergedMap.set(ev.id, ev);
-    }
-    for (const ev of manualEvents) {
-      mergedMap.set(ev.id, { ...ev, isManual: true });
-    }
-
-    const list: EnrichedEvent[] = [];
-    for (const ev of mergedMap.values()) {
+  const allEnrichedEvents = useMemo<EnrichedEvent[]>(() => {
+    return mergedRawEvents.map((ev) => {
       const completedAt = completions[ev.id] ?? null;
       const isCompleted = completedAt !== null;
       const timing = computeEventTiming(ev, nowMs, isCompleted);
-      list.push({
+      return {
         event: { ...ev, isCompleted },
         isCompleted,
         completedAt,
         timing,
-      });
-    }
-    return list;
-  }, [activeSnapshot, manualEvents, completions, nowMs]);
+      };
+    });
+  }, [mergedRawEvents, completions, nowMs]);
 
   const subscribedSet = useMemo(
     () => new Set<GameId>(preferences.subscribedGames),
@@ -322,18 +330,195 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
       .sort((a, b) => a.timing.remainingMs - b.timing.remainingMs);
   }, [subscribedEvents]);
 
-  // Livestream events with redeemCodes remain visible even after broadcast endTime (REVIEW.md §1)
   const livestreamCodeEvents = useMemo(() => {
     return subscribedEvents
       .filter((item) => item.timing.hasRedeemArchive)
       .sort((a, b) => b.timing.startMs - a.timing.startMs);
   }, [subscribedEvents]);
 
+  // Phase 3: Reconcile Android local notifications + publish Widget shared snapshot
+  const reconcileRemindersNow = useCallback(
+    async (notifyUser = false) => {
+      const [perm, summary] = await Promise.all([
+        notificationEngine.checkPermissions(),
+        notificationEngine.reconcileSchedules(
+          mergedRawEvents,
+          completions,
+          prefsRef.current,
+          Date.now(),
+        ),
+      ]);
+      setPermissionState(perm);
+      setReconcileSummary(summary);
+      if (notifyUser) {
+        showToast(
+          `对账完成：已排程 ${summary.scheduledCount} 条（新增 ${summary.added} / 撤销 ${summary.canceled} / 不变 ${summary.unchanged}）`,
+          summary.degradedToInexact || summary.channelWarning ? 'warning' : 'success',
+        );
+      }
+    },
+    [mergedRawEvents, completions, showToast],
+  );
+
+  const refreshWidgetSnapshotNow = useCallback(
+    async (notifyUser = false) => {
+      const snap = await publishWidgetSnapshot(
+        mergedRawEvents,
+        prefsRef.current.subscribedGames,
+        completions,
+        Date.now(),
+      );
+      setWidgetSnapshot(snap);
+      if (notifyUser) {
+        showToast(`微件共享快照已刷新（含 ${snap.topEvents.length} 条优先活动）`, 'success');
+      }
+    },
+    [mergedRawEvents, completions, showToast],
+  );
+
+  // Auto-reconcile & sync widget snapshot whenever core inputs change after hydration
+  useEffect(() => {
+    if (!ready) return;
+    let cancelled = false;
+    (async () => {
+      const [perm, summary, widget] = await Promise.all([
+        notificationEngine.checkPermissions(),
+        notificationEngine.reconcileSchedules(
+          mergedRawEvents,
+          completions,
+          preferences,
+          Date.now(),
+        ),
+        publishWidgetSnapshot(
+          mergedRawEvents,
+          preferences.subscribedGames,
+          completions,
+          Date.now(),
+        ),
+      ]);
+      if (cancelled) return;
+      setPermissionState(perm);
+      setReconcileSummary(summary);
+      setWidgetSnapshot(widget);
+    })();
+    return () => {
+      cancelled = true;
+    };
+  }, [ready, mergedRawEvents, completions, preferences]);
+
+  // Foreground / reconnect / timezone drift reconciliation (REVIEW.md §2.3 & §3)
+  useEffect(() => {
+    const handleResume = () => {
+      const now = Date.now();
+      setNowMs(now);
+      const currentTz = new Date().getTimezoneOffset();
+      if (currentTz !== tzOffsetRef.current) {
+        tzOffsetRef.current = currentTz;
+      }
+      void refreshData(true).then(() => reconcileRemindersNow(false));
+    };
+
+    const onVisibility = () => {
+      if (document.visibilityState === 'visible') handleResume();
+    };
+    window.addEventListener('online', handleResume);
+    document.addEventListener('visibilitychange', onVisibility);
+
+    let capListenerPromise: Promise<{ remove: () => Promise<void> }> | null = null;
+    if (Capacitor.isNativePlatform()) {
+      capListenerPromise = CapacitorApp.addListener('appStateChange', ({ isActive }) => {
+        if (isActive) handleResume();
+      });
+    }
+
+    return () => {
+      window.removeEventListener('online', handleResume);
+      document.removeEventListener('visibilitychange', onVisibility);
+      if (capListenerPromise) {
+        void capListenerPromise.then((h) => h.remove());
+      }
+    };
+  }, [refreshData, reconcileRemindersNow]);
+
   const persistPrefs = useCallback(async (next: UserPreferences) => {
     setPreferences(next);
     prefsRef.current = next;
     await savePreferences(next);
   }, []);
+
+  const requestNotificationPermission = useCallback(async () => {
+    const result = await notificationEngine.requestNotificationPermission();
+    await reconcileRemindersNow(false);
+    if (result === 'granted') {
+      showToast('通知权限已授予，已重新对账排程', 'success');
+    } else if (result === 'denied') {
+      showToast('通知权限被拒绝，将继续在站内保留待办并建议导出 .ics 兜底', 'warning');
+    } else {
+      showToast('当前环境不支持系统通知权限申请', 'info');
+    }
+  }, [reconcileRemindersNow, showToast]);
+
+  const openExactAlarmSettings = useCallback(async () => {
+    const res = await notificationEngine.openExactAlarmSettings();
+    await reconcileRemindersNow(false);
+    showToast(res.message, res.ok ? 'success' : 'info');
+  }, [reconcileRemindersNow, showToast]);
+
+  const sendTestNotification = useCallback(async () => {
+    const res = await notificationEngine.sendTestNotification();
+    showToast(res.message, res.ok ? 'success' : 'warning');
+  }, [showToast]);
+
+  const setDevPermissionSimulation = useCallback(
+    async (sim: DevPermissionSimulation | null) => {
+      if (!import.meta.env.DEV) return;
+      notificationEngine.setDevSimulation(sim);
+      await reconcileRemindersNow(true);
+    },
+    [reconcileRemindersNow],
+  );
+
+  const exportSingleIcs = useCallback(
+    (event: GameEvent) => {
+      const safeName = event.id.replace(/[^A-Za-z0-9_-]/g, '-');
+      const res = downloadIcsFile(
+        [event],
+        prefsRef.current.reminders,
+        `xunxingli-${safeName}.ics`,
+      );
+      if (res.ok) {
+        showToast('已导出单条活动 .ics 日历文件（含 UTC+8 与提前提醒）', 'success');
+      }
+    },
+    [showToast],
+  );
+
+  const exportBatchIcs = useCallback(
+    (scope: 'all' | 'urgent') => {
+      const targets =
+        scope === 'urgent'
+          ? urgentEvents.map((i) => i.event)
+          : subscribedEvents
+              .filter((i) => !i.isCompleted && i.timing.phase !== 'expired')
+              .map((i) => i.event);
+
+      if (targets.length === 0) {
+        showToast('当前没有可导出的未完成活动', 'warning');
+        return;
+      }
+      const res = downloadIcsFile(
+        targets,
+        prefsRef.current.reminders,
+        scope === 'urgent'
+          ? 'xunxingli-urgent-events.ics'
+          : 'xunxingli-all-events.ics',
+      );
+      if (res.ok) {
+        showToast(`已导出 ${res.count} 条活动到 .ics 日历文件（可直接导入系统日历）`, 'success');
+      }
+    },
+    [urgentEvents, subscribedEvents, showToast],
+  );
 
   const toggleComplete = useCallback(
     async (eventId: string) => {
@@ -347,10 +532,10 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
         return copy;
       });
       if (nextCompleted) {
-        await webNotificationAdapter.cancelForEvent(eventId);
-        showToast('已标记完成（关联提醒已取消）', 'success');
+        await notificationEngine.cancelForEvent(eventId);
+        showToast('已标记完成（关联本地闹钟已撤销）', 'success');
       } else {
-        showToast('已恢复为未完成', 'info');
+        showToast('已恢复为未完成（已自动重新排程提醒）', 'info');
       }
     },
     [completions, showToast],
@@ -383,12 +568,13 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
       await deleteManualEvent(eventId);
       setManualEvents((prev) => prev.filter((e) => e.id !== eventId));
       await setEventCompleted(eventId, false);
+      await notificationEngine.cancelForEvent(eventId);
       setCompletions((prev) => {
         const copy = { ...prev };
         delete copy[eventId];
         return copy;
       });
-      showToast('已删除手动活动', 'info');
+      showToast('已删除手动活动并撤销关联提醒', 'info');
     },
     [showToast],
   );
@@ -421,6 +607,13 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
     [persistPrefs],
   );
 
+  const setExactAlarmEnabled = useCallback(
+    async (exactAlarmEnabled: boolean) => {
+      await persistPrefs({ ...prefsRef.current, exactAlarmEnabled });
+    },
+    [persistPrefs],
+  );
+
   const setRemoteDataUrl = useCallback(
     async (remoteDataUrl: string) => {
       await persistPrefs({ ...prefsRef.current, remoteDataUrl: remoteDataUrl.trim() });
@@ -444,6 +637,17 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
             ...patch,
           },
         },
+      });
+    },
+    [persistPrefs],
+  );
+
+  const updateWebhookConfig = useCallback(
+    async (patch: Partial<WebhookConfig>) => {
+      const cur = prefsRef.current;
+      await persistPrefs({
+        ...cur,
+        webhook: { ...cur.webhook, ...patch },
       });
     },
     [persistPrefs],
@@ -485,7 +689,6 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
     async (kind: 'htmlErrorPage' | 'incompatibleMajor' | 'olderSnapshot') => {
       if (!import.meta.env.DEV) return;
       const mod = await import('@/services/devSampleData');
-      // Ensure a baseline valid snapshot exists first if testing olderSnapshot
       if (kind === 'olderSnapshot' && !snapshot) {
         const seed = mod.buildDevSamplePayload(Date.now());
         const res = await ingestRawPayloadText(
@@ -502,7 +705,7 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
         `故障演练:${kind}`,
       );
       if (!outcome.ok || !outcome.applied) {
-        const msg = !outcome.ok ? outcome.message : outcome.message;
+        const msg = outcome.message;
         setSyncStatus({ state: 'warning', message: `拦截成功：${msg}` });
         showToast(`缓存保护生效：${msg}`, 'success');
       } else {
@@ -512,9 +715,7 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
     [showToast, snapshot],
   );
 
-  const exportBackup = useCallback(async () => {
-    return exportLocalBackup();
-  }, []);
+  const exportBackup = useCallback(async () => exportLocalBackup(), []);
 
   const importBackup = useCallback(
     async (jsonText: string) => {
@@ -539,7 +740,6 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
     [showToast],
   );
 
-  // Clean up any accidental stale dev snapshot on production builds
   useEffect(() => {
     if (!import.meta.env.DEV && snapshot?.sourceLabel.includes('开发模式调试样例')) {
       void clearRemoteSnapshot().then(() => setSnapshot(null));
@@ -559,18 +759,31 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
       urgentEvents,
       livestreamCodeEvents,
       syncStatus,
+      permissionState,
+      reconcileSummary,
+      widgetSnapshot,
       toasts,
       showToast,
       dismissToast,
       refreshData,
+      reconcileRemindersNow,
+      refreshWidgetSnapshotNow,
+      requestNotificationPermission,
+      openExactAlarmSettings,
+      sendTestNotification,
+      setDevPermissionSimulation,
+      exportSingleIcs,
+      exportBatchIcs,
       toggleComplete,
       saveManual,
       removeManual,
       toggleGameSubscribed,
       setSubscribedGames,
       setTheme,
+      setExactAlarmEnabled,
       setRemoteDataUrl,
       updateReminderPref,
+      updateWebhookConfig,
       updateWebDavConfig,
       toggleDevSampleMode,
       runDevFaultTest,
@@ -589,18 +802,31 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
       urgentEvents,
       livestreamCodeEvents,
       syncStatus,
+      permissionState,
+      reconcileSummary,
+      widgetSnapshot,
       toasts,
       showToast,
       dismissToast,
       refreshData,
+      reconcileRemindersNow,
+      refreshWidgetSnapshotNow,
+      requestNotificationPermission,
+      openExactAlarmSettings,
+      sendTestNotification,
+      setDevPermissionSimulation,
+      exportSingleIcs,
+      exportBatchIcs,
       toggleComplete,
       saveManual,
       removeManual,
       toggleGameSubscribed,
       setSubscribedGames,
       setTheme,
+      setExactAlarmEnabled,
       setRemoteDataUrl,
       updateReminderPref,
+      updateWebhookConfig,
       updateWebDavConfig,
       toggleDevSampleMode,
       runDevFaultTest,

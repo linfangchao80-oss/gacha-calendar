@@ -254,7 +254,7 @@ export const SettingsPanel: React.FC = () => {
           <h3 className="text-sm font-semibold text-ink">按事件类型提醒策略</h3>
         </div>
         <p className="mt-0.5 text-xs text-ink-muted">
-          当前配置已持久化至 IndexedDB，Phase 3 将自动同步注册到安卓本地定时通知队列
+          配置修改后自动触发本地定时闹钟差异对账，并同步生效于 .ics 日历导出
         </p>
         <div className="mt-3 divide-y divide-line">
           {CATEGORIES_REGISTRY.map((cat) => {

@@ -2,7 +2,9 @@ import React, { useMemo, useState } from 'react';
 import type { EventCategory, GameId } from '@gacha-calendar/shared';
 import {
   AlertTriangle,
+  BellRing,
   CalendarClock,
+  CalendarPlus,
   Check,
   Database,
   FlaskConical,
@@ -19,6 +21,7 @@ import { ALL_GAME_IDS, GAME_GROUPS, GAME_META_MAP } from '@/config/games';
 import { useAppStore, type EnrichedEvent } from '@/stores/useAppStore';
 import { GameAvatar } from '@/components/shared/GameBadge';
 import { RedeemCodeList } from '@/components/shared/RedeemCodeList';
+import { ReminderCenterPanel } from '@/components/shared/ReminderCenterPanel';
 import { SettingsPanel } from '@/components/shared/SettingsPanel';
 import { SwipeableEventCard } from './SwipeableEventCard';
 
@@ -40,18 +43,20 @@ export const MobileLayout: React.FC<Props> = ({
     urgentEvents,
     livestreamCodeEvents,
     syncStatus,
+    reconcileSummary,
     refreshData,
+    exportBatchIcs,
     toggleGameSubscribed,
     setSubscribedGames,
     toggleDevSampleMode,
   } = useAppStore();
 
   const [activeTab, setActiveTab] = useState<MobileTab>('timeline');
+  const [settingsSubTab, setSettingsSubTab] = useState<'reminders' | 'general'>('reminders');
   const [filterGame, setFilterGame] = useState<GameId | 'all'>('all');
   const [filterCategory, setFilterCategory] = useState<EventCategory | 'all'>('all');
   const [searchQuery, setSearchQuery] = useState('');
 
-  // Sorted card stream: urgent pinned top -> active by remaining time asc -> upcoming -> completed sunk bottom
   const sortedTimelineEvents = useMemo(() => {
     const q = searchQuery.trim().toLowerCase();
     const list = subscribedEvents.filter((item) => {
@@ -82,7 +87,7 @@ export const MobileLayout: React.FC<Props> = ({
       if (item.timing.urgency === 'soon') return 1;
       if (item.timing.phase === 'active') return 2;
       if (item.timing.phase === 'upcoming') return 3;
-      return 4; // ended livestream redeem archive
+      return 4;
     };
 
     return list.sort((a, b) => {
@@ -110,7 +115,7 @@ export const MobileLayout: React.FC<Props> = ({
     timeline: '活动时间轴',
     urgent: '紧急提醒',
     library: '我的游戏库',
-    settings: '设置与同步',
+    settings: '提醒与设置',
   };
 
   const criticalUrgent = urgentEvents.filter((e) => e.timing.urgency === 'critical');
@@ -118,7 +123,6 @@ export const MobileLayout: React.FC<Props> = ({
 
   return (
     <div className="flex h-full w-full flex-col bg-canvas">
-      {/* Top Safe Area Header */}
       <header className="safe-pt sticky top-0 z-20 shrink-0 border-b border-line bg-surface/95 backdrop-blur">
         <div className="flex items-center justify-between px-4 py-3">
           <div className="flex items-center gap-2.5">
@@ -160,11 +164,9 @@ export const MobileLayout: React.FC<Props> = ({
         </div>
       </header>
 
-      {/* Main Scrollable Content */}
       <main className="flex-1 overflow-y-auto px-3.5 pb-6 pt-3">
         {activeTab === 'timeline' && (
           <div className="space-y-3">
-            {/* Search input */}
             <div className="relative">
               <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-ink-muted" />
               <input
@@ -186,7 +188,6 @@ export const MobileLayout: React.FC<Props> = ({
               )}
             </div>
 
-            {/* Game horizontal chips */}
             <div className="no-scrollbar flex gap-1.5 overflow-x-auto pb-0.5">
               <button
                 type="button"
@@ -223,7 +224,6 @@ export const MobileLayout: React.FC<Props> = ({
               })}
             </div>
 
-            {/* Category horizontal chips */}
             <div className="no-scrollbar flex gap-1.5 overflow-x-auto pb-0.5">
               <button
                 type="button"
@@ -309,7 +309,43 @@ export const MobileLayout: React.FC<Props> = ({
 
         {activeTab === 'urgent' && (
           <div className="space-y-4">
-            {/* Livestream codes pinned at top of urgent tab */}
+            {/* Quick anti-kill action bar */}
+            <div className="flex flex-wrap items-center justify-between gap-2 rounded-2xl border border-line bg-surface p-3">
+              <div className="flex items-center gap-2 text-xs">
+                <BellRing className="h-4 w-4 text-brand" />
+                <div>
+                  <div className="font-semibold text-ink">
+                    已排程 {reconcileSummary?.scheduledCount ?? 0} 条本地闹钟
+                  </div>
+                  <div className="text-[11px] text-ink-muted">
+                    {reconcileSummary?.degradedToInexact
+                      ? '精确闹钟未开启（非精确模式）'
+                      : '防杀后台建议同时导出 .ics'}
+                  </div>
+                </div>
+              </div>
+              <div className="flex items-center gap-1.5">
+                <button
+                  type="button"
+                  onClick={() => exportBatchIcs('urgent')}
+                  className="inline-flex items-center gap-1 rounded-lg bg-brand px-2.5 py-1.5 text-xs font-semibold text-white"
+                >
+                  <CalendarPlus className="h-3.5 w-3.5" />
+                  <span>导出 .ics</span>
+                </button>
+                <button
+                  type="button"
+                  onClick={() => {
+                    setSettingsSubTab('reminders');
+                    setActiveTab('settings');
+                  }}
+                  className="rounded-lg border border-line bg-subtle px-2.5 py-1.5 text-xs font-medium text-ink"
+                >
+                  管理权限
+                </button>
+              </div>
+            </div>
+
             {livestreamCodeEvents.length > 0 && (
               <section className="rounded-2xl border border-amber-500/30 bg-surface p-3.5">
                 <div className="mb-2 flex items-center gap-1.5 text-xs font-semibold text-ink">
@@ -469,10 +505,38 @@ export const MobileLayout: React.FC<Props> = ({
           </div>
         )}
 
-        {activeTab === 'settings' && <SettingsPanel />}
+        {activeTab === 'settings' && (
+          <div className="space-y-4">
+            <div className="grid grid-cols-2 gap-1.5 rounded-2xl border border-line bg-subtle p-1">
+              <button
+                type="button"
+                onClick={() => setSettingsSubTab('reminders')}
+                className={`rounded-xl py-2 text-xs font-semibold transition-colors ${
+                  settingsSubTab === 'reminders'
+                    ? 'bg-surface text-brand shadow-sm'
+                    : 'text-ink-secondary'
+                }`}
+              >
+                防漏提醒与防杀后台
+              </button>
+              <button
+                type="button"
+                onClick={() => setSettingsSubTab('general')}
+                className={`rounded-xl py-2 text-xs font-semibold transition-colors ${
+                  settingsSubTab === 'general'
+                    ? 'bg-surface text-brand shadow-sm'
+                    : 'text-ink-secondary'
+                }`}
+              >
+                主题、数据源与备份
+              </button>
+            </div>
+
+            {settingsSubTab === 'reminders' ? <ReminderCenterPanel /> : <SettingsPanel />}
+          </div>
+        )}
       </main>
 
-      {/* Bottom 4-Tab Navigation Bar with Android Safe Area */}
       <nav
         className="safe-pb sticky bottom-0 z-20 shrink-0 border-t border-line bg-surface/95 backdrop-blur"
         aria-label="底部导航"

@@ -3,6 +3,7 @@ import { CATEGORIES_REGISTRY } from '@/config/categories';
 import { ALL_GAME_IDS } from '@/config/games';
 import { formatBeijingIso, parseIsoMs } from '@/services/time';
 import { validateManualEventInput } from '@/services/validator';
+import { createDefaultWebhookConfig, type WebhookConfig } from '@/services/webhook';
 import type { WebDavConfig } from './syncProvider';
 
 export type ThemeMode = 'light' | 'dark' | 'oled';
@@ -16,7 +17,9 @@ export interface UserPreferences {
   theme: ThemeMode;
   subscribedGames: GameId[];
   remoteDataUrl: string;
+  exactAlarmEnabled: boolean;
   reminders: Record<EventCategory, CategoryReminderPref>;
+  webhook: WebhookConfig;
   webdav: WebDavConfig;
   devSampleMode: boolean;
 }
@@ -57,7 +60,9 @@ export function createDefaultPreferences(): UserPreferences {
     theme: 'dark',
     subscribedGames: [...ALL_GAME_IDS],
     remoteDataUrl: '',
+    exactAlarmEnabled: true,
     reminders,
+    webhook: createDefaultWebhookConfig(),
     webdav: {
       enabled: false,
       endpoint: '',
@@ -138,10 +143,6 @@ export type SaveSnapshotResult =
   | { applied: true; snapshot: StoredSnapshot }
   | { applied: false; reason: 'OLDER_SNAPSHOT'; currentGeneratedAt: string };
 
-/**
- * Compares generatedAt and replaces the remote snapshot inside a SINGLE IndexedDB
- * readwrite transaction, preventing older snapshots from overwriting newer cache.
- */
 export async function saveSnapshotAtomic(
   payload: EventsPayload,
   sourceLabel: string,
@@ -323,12 +324,20 @@ export async function loadPreferences(): Promise<UserPreferences> {
   return {
     ...defaults,
     ...saved,
+    exactAlarmEnabled:
+      typeof saved.exactAlarmEnabled === 'boolean'
+        ? saved.exactAlarmEnabled
+        : defaults.exactAlarmEnabled,
     subscribedGames: Array.isArray(saved.subscribedGames)
       ? saved.subscribedGames
       : defaults.subscribedGames,
     reminders: {
       ...defaults.reminders,
       ...(saved.reminders ?? {}),
+    },
+    webhook: {
+      ...defaults.webhook,
+      ...(saved.webhook ?? {}),
     },
     webdav: {
       ...defaults.webdav,
@@ -439,6 +448,9 @@ export async function importLocalBackup(
       ...(p.theme === 'light' || p.theme === 'dark' || p.theme === 'oled'
         ? { theme: p.theme }
         : {}),
+      ...(typeof p.exactAlarmEnabled === 'boolean'
+        ? { exactAlarmEnabled: p.exactAlarmEnabled }
+        : {}),
       ...(Array.isArray(p.subscribedGames)
         ? {
             subscribedGames: p.subscribedGames.filter((g): g is GameId =>
@@ -447,6 +459,9 @@ export async function importLocalBackup(
           }
         : {}),
       ...(typeof p.remoteDataUrl === 'string' ? { remoteDataUrl: p.remoteDataUrl } : {}),
+      ...(p.webhook && typeof p.webhook === 'object'
+        ? { webhook: { ...current.webhook, ...p.webhook } }
+        : {}),
     });
   }
 

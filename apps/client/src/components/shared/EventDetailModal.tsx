@@ -1,6 +1,7 @@
 import React from 'react';
 import {
   Bell,
+  CalendarPlus,
   CheckCircle2,
   Circle,
   Clock,
@@ -28,13 +29,23 @@ export const EventDetailModal: React.FC<Props> = ({
   onClose,
   onEditManual,
 }) => {
-  const { toggleComplete, removeManual, preferences } = useAppStore();
+  const {
+    toggleComplete,
+    removeManual,
+    exportSingleIcs,
+    preferences,
+    reconcileSummary,
+  } = useAppStore();
   if (!item) return null;
 
   const { event, isCompleted, timing } = item;
   const game = GAME_META_MAP[event.gameId];
   const cat = CATEGORY_META_MAP[event.category];
   const reminderPref = preferences.reminders[event.category];
+
+  const scheduledEntry = reconcileSummary?.ledger.find((l) =>
+    l.eventIds.includes(event.id),
+  );
 
   const handleDelete = async () => {
     await removeManual(event.id);
@@ -90,7 +101,6 @@ export const EventDetailModal: React.FC<Props> = ({
           </h2>
         </div>
 
-        {/* Time & status box */}
         <div className="mt-4 space-y-2 rounded-xl border border-line bg-subtle/60 p-3.5 text-sm">
           <div className="flex items-center justify-between gap-2">
             <span className="inline-flex items-center gap-1.5 text-ink-secondary">
@@ -131,7 +141,6 @@ export const EventDetailModal: React.FC<Props> = ({
           </div>
         </div>
 
-        {/* Redeem codes for livestream */}
         {event.category === 'livestream' &&
           event.redeemCodes &&
           event.redeemCodes.length > 0 && (
@@ -148,7 +157,6 @@ export const EventDetailModal: React.FC<Props> = ({
             </div>
           )}
 
-        {/* Notes */}
         {event.notes && (
           <div className="mt-4 rounded-xl border border-line bg-surface p-3.5 text-sm leading-relaxed text-ink-secondary">
             <div className="mb-1 text-xs font-semibold text-ink-muted">备注说明</div>
@@ -156,27 +164,27 @@ export const EventDetailModal: React.FC<Props> = ({
           </div>
         )}
 
-        {/* Phase 3 reminder rule preview */}
-        <div className="mt-4 flex items-center justify-between rounded-xl border border-line px-3.5 py-2.5 text-xs text-ink-secondary">
+        {/* Live local alarm schedule status */}
+        <div className="mt-4 flex flex-wrap items-center justify-between gap-2 rounded-xl border border-line px-3.5 py-2.5 text-xs text-ink-secondary">
           <span className="inline-flex items-center gap-1.5">
-            <Bell className="h-3.5 w-3.5 text-ink-muted" />
-            提醒策略（Phase 3 原生闹钟接入）
+            <Bell className="h-3.5 w-3.5 text-brand" />
+            <span>本地定时提醒</span>
           </span>
           <span className="font-medium text-ink">
-            {!reminderPref.enabled
-              ? '该类型已关闭'
-              : cat.reminderAnchor === 'immediate'
-                ? '发现兑换码立即提醒'
-                : `${cat.reminderAnchor === 'start' ? '开始前' : '截止前'} ${
-                    reminderPref.leadMinutes >= 60
-                      ? `${reminderPref.leadMinutes / 60} 小时`
-                      : `${reminderPref.leadMinutes} 分钟`
-                  }`}
+            {isCompleted
+              ? '已打卡并撤销闹钟'
+              : scheduledEntry
+                ? `${scheduledEntry.status === 'delivered' ? '已送达' : '已排程'} · ${formatBeijingFull(scheduledEntry.triggerAtMs)}`
+                : !reminderPref.enabled
+                  ? '该类型已关闭提醒'
+                  : cat.reminderAnchor === 'immediate'
+                    ? '发现兑换码立即提醒'
+                    : '已在提醒窗口内或无需排程'}
           </span>
         </div>
 
         {/* Actions */}
-        <div className="mt-5 flex flex-wrap items-center gap-2.5">
+        <div className="mt-5 flex flex-wrap items-center gap-2">
           <button
             type="button"
             onClick={() => void toggleComplete(event.id)}
@@ -194,9 +202,19 @@ export const EventDetailModal: React.FC<Props> = ({
             ) : (
               <>
                 <CheckCircle2 className="h-4 w-4" />
-                <span>标记为已完成</span>
+                <span>标记已完成</span>
               </>
             )}
+          </button>
+
+          <button
+            type="button"
+            onClick={() => exportSingleIcs(event)}
+            className="inline-flex items-center gap-1.5 rounded-xl border border-line bg-surface px-3.5 py-2.5 text-sm font-medium text-ink hover:border-brand hover:bg-subtle"
+            title="导出到系统日历作为防杀后台兜底提醒"
+          >
+            <CalendarPlus className="h-4 w-4 text-brand" />
+            <span>.ics</span>
           </button>
 
           {event.sourceUrl && (
