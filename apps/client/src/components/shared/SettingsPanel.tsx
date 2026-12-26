@@ -1,10 +1,11 @@
-import React, { useRef, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import {
   Bell,
   Cloud,
   Database,
   Download,
   FlaskConical,
+  Link2,
   Moon,
   RefreshCw,
   ShieldCheck,
@@ -13,6 +14,11 @@ import {
   Upload,
 } from 'lucide-react';
 import { CATEGORIES_REGISTRY } from '@/config/categories';
+import {
+  BUILD_TIME_EVENTS_URL,
+  REMOTE_DATA_TEMPLATES,
+  resolveDataSource,
+} from '@/services/dataSync';
 import { formatBeijingFull, parseIsoMs } from '@/services/time';
 import type { ThemeMode } from '@/storage/db';
 import { WebDavSyncProviderStub } from '@/storage/syncProvider';
@@ -43,8 +49,42 @@ export const SettingsPanel: React.FC = () => {
   } = useAppStore();
 
   const [urlDraft, setUrlDraft] = useState(preferences.remoteDataUrl);
+  const [repoSlug, setRepoSlug] = useState('');
   const [webdavStatus, setWebdavStatus] = useState<string>('');
   const fileInputRef = useRef<HTMLInputElement>(null);
+
+  useEffect(() => {
+    setUrlDraft(preferences.remoteDataUrl);
+  }, [preferences.remoteDataUrl]);
+
+  const resolvedSource = resolveDataSource(preferences.remoteDataUrl);
+
+  const handleSaveAndSyncUrl = async () => {
+    const trimmed = urlDraft.trim();
+    if (trimmed && !/^https?:\/\//i.test(trimmed)) {
+      showToast('请输入以 https:// 或 http:// 开头的完整 URL（留空恢复默认）', 'warning');
+      return;
+    }
+    await setRemoteDataUrl(trimmed);
+    await refreshData(false);
+  };
+
+  const handleApplyTemplate = (buildUrl: (owner: string, repo: string) => string) => {
+    const parts = repoSlug
+      .trim()
+      .replace(/^https?:\/\/github\.com\//i, '')
+      .replace(/\.git$/i, '')
+      .split('/')
+      .filter(Boolean);
+    const owner = parts[0] || '<owner>';
+    const repo = parts[1] || '<repo>';
+    setUrlDraft(buildUrl(owner, repo));
+    if (parts.length < 2) {
+      showToast('已填入模板链接，请替换 <owner>/<repo> 后保存同步', 'info');
+    } else {
+      showToast('已按仓库名生成远端地址，点击「保存并同步」生效', 'info');
+    }
+  };
 
   const handleExport = async () => {
     const json = await exportBackup();
@@ -122,7 +162,7 @@ export const SettingsPanel: React.FC = () => {
         </div>
       </section>
 
-      {/* 2. Data source & offline cache */}
+      {/* 2. Production Remote Data Source & Offline Snapshot */}
       <section className="rounded-2xl border border-line bg-surface p-4">
         <div className="flex items-center justify-between gap-2">
           <div className="flex items-center gap-2">
@@ -146,11 +186,11 @@ export const SettingsPanel: React.FC = () => {
 
         <div className="mt-3 space-y-1.5 rounded-xl bg-subtle/70 p-3 text-xs">
           <div className="flex justify-between gap-2">
-            <span className="text-ink-muted">同步状态</span>
+            <span className="shrink-0 text-ink-muted">同步状态</span>
             <span className="text-right font-medium text-ink">{syncStatus.message}</span>
           </div>
           <div className="flex justify-between gap-2">
-            <span className="text-ink-muted">最近有效快照</span>
+            <span className="shrink-0 text-ink-muted">最近有效快照</span>
             <span className="font-mono text-ink">
               {snapshot
                 ? `${formatBeijingFull(parseIsoMs(snapshot.payload.generatedAt))} (v${snapshot.payload.schemaVersion})`
@@ -158,32 +198,85 @@ export const SettingsPanel: React.FC = () => {
             </span>
           </div>
           <div className="flex justify-between gap-2">
-            <span className="text-ink-muted">当前来源</span>
-            <span className="truncate text-right text-ink-secondary">
-              {snapshot?.sourceLabel ?? (import.meta.env.DEV ? '开发直读 events.json' : '未配置')}
+            <span className="shrink-0 text-ink-muted">当前生效地址</span>
+            <span className="truncate text-right font-mono text-[11px] text-ink-secondary">
+              {resolvedSource.label}
             </span>
           </div>
+          {BUILD_TIME_EVENTS_URL && (
+            <div className="flex justify-between gap-2">
+              <span className="shrink-0 text-ink-muted">构建预置默认源</span>
+              <span className="truncate text-right font-mono text-[11px] text-ink-muted">
+                {BUILD_TIME_EVENTS_URL}
+              </span>
+            </div>
+          )}
         </div>
 
-        <div className="mt-3">
-          <label className="mb-1 block text-xs font-medium text-ink-secondary">
-            自定义远端 events.json 地址（留空在开发期直读本地数据引擎输出）
+        {/* Custom remote events.json URL */}
+        <div className="mt-3.5 space-y-2.5">
+          <label className="block">
+            <span className="mb-1 block text-xs font-medium text-ink-secondary">
+              远端 events.json 地址（留空使用构建预置源；断网/异常时自动保留本地离线缓存）
+            </span>
+            <div className="flex gap-2">
+              <input
+                type="url"
+                value={urlDraft}
+                onChange={(e) => setUrlDraft(e.target.value)}
+                placeholder="https://raw.githubusercontent.com/<owner>/<repo>/data/packages/data-engine/output/events.json"
+                className="min-w-0 flex-1 rounded-xl border border-line bg-subtle px-3 py-2 font-mono text-xs text-ink placeholder:text-ink-muted outline-none focus:border-brand"
+              />
+              <button
+                type="button"
+                onClick={() => void handleSaveAndSyncUrl()}
+                className="shrink-0 rounded-xl bg-brand px-3.5 py-2 text-xs font-semibold text-white hover:opacity-90"
+              >
+                保存并同步
+              </button>
+            </div>
           </label>
-          <div className="flex gap-2">
+
+          {/* GitHub data branch RAW / GitHub Pages quick template generator */}
+          <div className="rounded-xl border border-line bg-subtle/40 p-3">
+            <div className="mb-2 flex items-center justify-between gap-2">
+              <span className="inline-flex items-center gap-1.5 text-xs font-medium text-ink-secondary">
+                <Link2 className="h-3.5 w-3.5 text-brand" />
+                <span>GitHub 远端源快捷模板</span>
+              </span>
+              {preferences.remoteDataUrl && (
+                <button
+                  type="button"
+                  onClick={() => {
+                    setUrlDraft('');
+                    void setRemoteDataUrl('');
+                  }}
+                  className="text-[11px] text-brand hover:underline"
+                >
+                  恢复默认源
+                </button>
+              )}
+            </div>
             <input
-              type="url"
-              value={urlDraft}
-              onChange={(e) => setUrlDraft(e.target.value)}
-              placeholder="https://raw.githubusercontent.com/.../events.json"
-              className="min-w-0 flex-1 rounded-xl border border-line bg-subtle px-3 py-2 font-mono text-xs text-ink placeholder:text-ink-muted outline-none focus:border-brand"
+              type="text"
+              value={repoSlug}
+              onChange={(e) => setRepoSlug(e.target.value)}
+              placeholder="输入 GitHub 仓库（如 yourname/gacha-calendar）后点下方模板"
+              className="mb-2 w-full rounded-lg border border-line bg-surface px-2.5 py-1.5 font-mono text-xs text-ink placeholder:text-ink-muted outline-none focus:border-brand"
             />
-            <button
-              type="button"
-              onClick={() => void setRemoteDataUrl(urlDraft)}
-              className="shrink-0 rounded-xl bg-brand px-3.5 py-2 text-xs font-semibold text-white hover:opacity-90"
-            >
-              保存
-            </button>
+            <div className="flex flex-wrap gap-1.5">
+              {REMOTE_DATA_TEMPLATES.map((tpl) => (
+                <button
+                  key={tpl.id}
+                  type="button"
+                  title={tpl.description}
+                  onClick={() => handleApplyTemplate(tpl.buildUrl)}
+                  className="rounded-lg border border-line bg-surface px-2.5 py-1 text-[11px] font-medium text-ink-secondary transition-colors hover:border-brand hover:text-ink"
+                >
+                  {tpl.label}
+                </button>
+              ))}
+            </div>
           </div>
         </div>
       </section>
@@ -199,7 +292,7 @@ export const SettingsPanel: React.FC = () => {
                   开发模式调试工具（生产构建自动剔除）
                 </h3>
                 <p className="text-xs text-ink-muted">
-                  数据引擎产出前可开启调试样例，验证双端 UI 与 REVIEW.md 边界
+                  可切换调试样例或演练缓存保护，不影响真实本地快照
                 </p>
               </div>
             </div>
@@ -247,7 +340,7 @@ export const SettingsPanel: React.FC = () => {
         </section>
       )}
 
-      {/* 4. Reminder preferences (persisted in Phase 2, wired to Android alarms in Phase 3) */}
+      {/* 4. Reminder preferences */}
       <section className="rounded-2xl border border-line bg-surface p-4">
         <div className="flex items-center gap-2">
           <Bell className="h-4 w-4 text-brand" />

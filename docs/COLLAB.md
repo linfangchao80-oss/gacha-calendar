@@ -2,7 +2,7 @@
 
 > **维护者**：主程（客户端与总架构负责人）
 > **最后更新**：2026-12-26（UTC+8）
-> **当前阶段**：**Phase 3（全平台提醒与防杀后台）已完成** — 已接入 `@capacitor/local-notifications` / `@capacitor/preferences` / `@capacitor/app`、RFC 5545 `.ics` 日历导出、Webhook 推送测试与桌面微件共享层，保持 `types.ts` 为 `1.0.0` 原样不动，等待项目负责人验收后进入 Phase 4。
+> **当前阶段**：**Phase 4（安卓 APK 构建与云端打包配置）已完成** — 全 4 阶段交付完毕：Capacitor 6 Android 工程与权限、生产远端数据源模板、`.github/workflows/build-android.yml` 云端打包流与 `docs/ANDROID_BUILD.md` 已全部就绪；55 条真实抓取事件校验零报错，`types.ts` 始终维持 `1.0.0` 原样不动。
 
 ---
 
@@ -13,8 +13,8 @@
 | Phase 1：立项初始化与契约落盘 | **已完成** | 目录初始化、`git init`、`packages/shared/src/types.ts`（`1.0.0`）落盘、`packages/data-engine/` 空置 |
 | 契约交叉审查（`docs/REVIEW.md`） | **已完成并拍板（方案 A）** | 经项目负责人确认：维持 `1.0.0` 原样不动，所有 `1.0.0` 语义与校验共识已写入本文档第 4 节 |
 | Phase 2：双端 MVP UI | **已验收通过** | 双端自适应 UI、IndexedDB 分表存储、运行时校验与 41 条真实事件直读联调通过 |
-| Phase 3：全平台提醒与防杀后台 | **已完成（待验收）** | 接入 `@capacitor/local-notifications`（3 级通道、分离权限与精确闹钟降级、稳定 32 位 ID 差异对账、前台恢复）、`.ics`（`Asia/Shanghai` + `VALARM`）、6 类 Webhook 测试与 `@capacitor/preferences` 微件共享层 |
-| Phase 4：安卓 APK 构建 | 待启动 | Capacitor Android 配置完善，优先使用 GitHub Actions 云端打包 |
+| Phase 3：全平台提醒与防杀后台 | **已验收通过** | 接入 `@capacitor/local-notifications`（3 级通道、分离权限与精确闹钟降级、稳定 32 位 ID 差异对账、前台恢复）、`.ics`（`Asia/Shanghai` + `VALARM`）、6 类 Webhook 测试与 `@capacitor/preferences` 微件共享层 |
+| Phase 4：安卓 APK 构建 | **已完成（待验收）** | 已初始化 `apps/client/android/`（含完整通知/精确闹钟/开机广播权限与可选 Release 签名配置）、完善生产端远端 `events.json` 模板与离线兜底、新增 `.github/workflows/build-android.yml` 及 `docs/ANDROID_BUILD.md` |
 
 ---
 

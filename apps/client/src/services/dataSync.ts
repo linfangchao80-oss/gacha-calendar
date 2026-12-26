@@ -2,6 +2,45 @@ import type { EventsPayload } from '@gacha-calendar/shared';
 import { saveSnapshotAtomic, type StoredSnapshot } from '@/storage/db';
 import { validateEventsPayload } from './validator';
 
+export const BUILD_TIME_EVENTS_URL = (import.meta.env.VITE_EVENTS_URL ?? '').trim();
+
+export interface RemoteDataTemplate {
+  id: 'github_data_raw' | 'github_pages' | 'github_main_raw' | 'jsdelivr_data';
+  label: string;
+  description: string;
+  buildUrl: (owner: string, repo: string) => string;
+}
+
+export const REMOTE_DATA_TEMPLATES: readonly RemoteDataTemplate[] = [
+  {
+    id: 'github_data_raw',
+    label: 'GitHub data 分支 RAW',
+    description: '推荐：对接数据引擎定时更新的 data 分支',
+    buildUrl: (owner, repo) =>
+      `https://raw.githubusercontent.com/${owner}/${repo}/data/packages/data-engine/output/events.json`,
+  },
+  {
+    id: 'github_pages',
+    label: 'GitHub Pages',
+    description: '适合开启 GitHub Pages 静态托管后的 HTTPS 地址',
+    buildUrl: (owner, repo) => `https://${owner}.github.io/${repo}/events.json`,
+  },
+  {
+    id: 'github_main_raw',
+    label: 'GitHub main 分支 RAW',
+    description: '直接读取仓库 main 分支下的 events.json',
+    buildUrl: (owner, repo) =>
+      `https://raw.githubusercontent.com/${owner}/${repo}/main/packages/data-engine/output/events.json`,
+  },
+  {
+    id: 'jsdelivr_data',
+    label: 'jsDelivr CDN（data 分支）',
+    description: 'CDN 镜像加速访问（缓存可能延迟数分钟）',
+    buildUrl: (owner, repo) =>
+      `https://cdn.jsdelivr.net/gh/${owner}/${repo}@data/packages/data-engine/output/events.json`,
+  },
+] as const;
+
 export type SyncOutcome =
   | {
       ok: true;
@@ -125,18 +164,27 @@ export async function fetchAndIngestEvents(
 export function resolveDataSource(remoteDataUrl: string): {
   url: string | null;
   label: string;
+  mode: 'custom' | 'build-default' | 'dev-local' | 'unconfigured';
 } {
   const custom = remoteDataUrl.trim();
   if (custom) {
-    return { url: custom, label: custom };
+    return { url: custom, label: custom, mode: 'custom' };
+  }
+  if (BUILD_TIME_EVENTS_URL) {
+    return {
+      url: BUILD_TIME_EVENTS_URL,
+      label: `${BUILD_TIME_EVENTS_URL}（构建预置）`,
+      mode: 'build-default',
+    };
   }
   if (import.meta.env.DEV) {
     return {
       url: '/__dev/events.json',
       label: 'packages/data-engine/output/events.json（开发直读）',
+      mode: 'dev-local',
     };
   }
-  return { url: null, label: '未配置远端数据源' };
+  return { url: null, label: '未配置远端数据源', mode: 'unconfigured' };
 }
 
 export type { EventsPayload };

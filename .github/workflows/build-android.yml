@@ -1,0 +1,181 @@
+name: Build Android APK
+
+on:
+  workflow_dispatch:
+    inputs:
+      events_url:
+        description: '可选：覆盖内嵌到 APK 的远端 events.json HTTPS 地址（留空则读取仓库变量 EVENTS_JSON_URL 或默认 data 分支 RAW）'
+        required: false
+        type: string
+        default: ''
+      build_release:
+        description: '若已配置签名 Secrets，是否同时构建已签名 Release APK'
+        required: false
+        type: boolean
+        default: false
+  push:
+    tags:
+      - 'v*'
+
+permissions:
+  contents: write
+
+concurrency:
+  group: android-apk-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build-android:
+    name: Build Capacitor Android APK
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js 22
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: 'npm'
+
+      - name: Setup JDK 17 (Temurin)
+        uses: actions/setup-java@v4
+        with:
+          distribution: 'temurin'
+          java-version: '17'
+
+      - name: Setup Gradle cache
+        uses: gradle/actions/setup-gradle@v4
+
+      - name: Install npm workspace dependencies
+        run: npm ci
+
+      - name: Resolve build metadata and VITE_EVENTS_URL
+        id: meta
+        shell: bash
+        env:
+          INPUT_EVENTS_URL: ${{ github.event.inputs.events_url }}
+          VAR_EVENTS_URL: ${{ vars.EVENTS_JSON_URL }}
+        run: |
+          if [ -n "$INPUT_EVENTS_URL" ]; then
+            EVENTS_URL="$INPUT_EVENTS_URL"
+          elif [ -n "$VAR_EVENTS_URL" ]; then
+            EVENTS_URL="$VAR_EVENTS_URL"
+          else
+            EVENTS_URL="https://raw.githubusercontent.com/${GITHUB_REPOSITORY}/data/packages/data-engine/output/events.json"
+          fi
+
+          if [[ "$GITHUB_REF" == refs/tags/v* ]]; then
+            VERSION_NAME="${GITHUB_REF_NAME#v}"
+            IS_TAG="true"
+          else
+            VERSION_NAME="0.1.0-build.${GITHUB_RUN_NUMBER}"
+            IS_TAG="false"
+          fi
+
+          echo "events_url=${EVENTS_URL}" >> "$GITHUB_OUTPUT"
+          echo "version_name=${VERSION_NAME}" >> "$GITHUB_OUTPUT"
+          echo "version_code=${GITHUB_RUN_NUMBER}" >> "$GITHUB_OUTPUT"
+          echo "is_tag=${IS_TAG}" >> "$GITHUB_OUTPUT"
+          echo "Resolved VITE_EVENTS_URL=${EVENTS_URL}"
+          echo "Resolved VERSION_NAME=${VERSION_NAME} (code=${GITHUB_RUN_NUMBER})"
+
+      - name: Typecheck shared contract and client
+        run: |
+          npm run typecheck:shared
+          npm --workspace=@gacha-calendar/client run typecheck
+
+      - name: Build production web bundle
+        env:
+          VITE_EVENTS_URL: ${{ steps.meta.outputs.events_url }}
+        run: npm run build:client
+
+      - name: Sync web bundle to Capacitor Android project
+        working-directory: apps/client
+        run: npx cap sync android
+
+      - name: Build Debug APK
+        working-directory: apps/client/android
+        run: |
+          chmod +x gradlew
+          ./gradlew assembleDebug \
+            -PVERSION_NAME="${{ steps.meta.outputs.version_name }}" \
+            -PVERSION_CODE="${{ steps.meta.outputs.version_code }}"
+          mkdir -p "${{ runner.temp }}/apks"
+          cp app/build/outputs/apk/debug/app-debug.apk \
+            "${{ runner.temp }}/apks/xunxingli-${{ steps.meta.outputs.version_name }}-debug.apk"
+
+      - name: Upload Debug APK artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: xunxingli-android-debug-${{ steps.meta.outputs.version_name }}
+          path: ${{ runner.temp }}/apks/*-debug.apk
+          retention-days: 30
+
+      - name: Check optional Release signing secrets
+        id: sign_check
+        shell: bash
+        env:
+          KEYSTORE_B64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+          KEYSTORE_PASS: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+          KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
+          KEY_PASS: ${{ secrets.ANDROID_KEY_PASSWORD }}
+        run: |
+          WANT_RELEASE="false"
+          if [ "${{ steps.meta.outputs.is_tag }}" = "true" ] || [ "${{ github.event.inputs.build_release }}" = "true" ]; then
+            WANT_RELEASE="true"
+          fi
+          if [ "$WANT_RELEASE" = "true" ] && [ -n "$KEYSTORE_B64" ] && [ -n "$KEYSTORE_PASS" ] && [ -n "$KEY_ALIAS" ] && [ -n "$KEY_PASS" ]; then
+            echo "enabled=true" >> "$GITHUB_OUTPUT"
+            echo "Release signing secrets detected; building signed Release APK."
+          else
+            echo "enabled=false" >> "$GITHUB_OUTPUT"
+            echo "Skipping signed Release APK (either not requested or signing secrets not configured)."
+          fi
+
+      - name: Decode Release keystore and build Signed Release APK
+        if: steps.sign_check.outputs.enabled == 'true'
+        working-directory: apps/client/android
+        env:
+          ANDROID_KEYSTORE_BASE64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+          KEYSTORE_FILE: ${{ runner.temp }}/release.keystore
+          KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+          KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
+          KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
+        run: |
+          printf '%s' "$ANDROID_KEYSTORE_BASE64" | base64 -d > "$KEYSTORE_FILE"
+          ./gradlew assembleRelease \
+            -PVERSION_NAME="${{ steps.meta.outputs.version_name }}" \
+            -PVERSION_CODE="${{ steps.meta.outputs.version_code }}"
+          cp app/build/outputs/apk/release/app-release.apk \
+            "${{ runner.temp }}/apks/xunxingli-${{ steps.meta.outputs.version_name }}-release.apk"
+
+      - name: Cleanup decoded keystore
+        if: always()
+        shell: bash
+        run: rm -f "${{ runner.temp }}/release.keystore"
+
+      - name: Upload Signed Release APK artifact
+        if: steps.sign_check.outputs.enabled == 'true'
+        uses: actions/upload-artifact@v4
+        with:
+          name: xunxingli-android-release-${{ steps.meta.outputs.version_name }}
+          path: ${{ runner.temp }}/apks/*-release.apk
+          retention-days: 90
+
+      - name: Publish APKs to GitHub Release (on v* tag)
+        if: steps.meta.outputs.is_tag == 'true'
+        shell: bash
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          TAG="${{ github.ref_name }}"
+          if gh release view "$TAG" >/dev/null 2>&1; then
+            gh release upload "$TAG" "${{ runner.temp }}/apks/"*.apk --clobber
+          else
+            gh release create "$TAG" "${{ runner.temp }}/apks/"*.apk \
+              --title "巡星历 ${TAG}" \
+              --notes "自动构建的 Android APK（默认内嵌数据源：${{ steps.meta.outputs.events_url }}，可在 App 设置页随时修改）。"
+          fi
