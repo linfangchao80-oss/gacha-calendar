@@ -1,6 +1,6 @@
 {
   "schemaVersion": "1.0.0",
-  "generatedAt": "2026-12-28T13:24:24+08:00",
+  "generatedAt": "2026-12-28T17:19:49+08:00",
   "events": [
     {
       "id": "fgo_cn:gacha:moon-121423",
@@ -268,6 +268,15 @@
       "endTime": "2027-01-14T00:00:00+08:00",
       "sourceUrl": "https://wiki.biligame.com/blhx/2026%E5%B9%B412%E6%9C%8816%E6%97%A510:00%E6%B8%AF%E5%8C%BA%E6%94%B9%E5%BB%BA",
       "notes": "开始时间按当日预计维护结束时间推算，以实际开服为准。"
+    },
+    {
+      "id": "fgo_cn:event:moon-121637",
+      "gameId": "fgo_cn",
+      "category": "event",
+      "title": "2026年新年纪念活动",
+      "startTime": "2026-12-29T19:00:00+08:00",
+      "endTime": "2027-01-14T14:00:00+08:00",
+      "sourceUrl": "https://fgo.wiki/w/2026%E5%B9%B4%E6%96%B0%E5%B9%B4%E7%BA%AA%E5%BF%B5%E6%B4%BB%E5%8A%A8"
     },
     {
       "id": "fgo_cn:gacha:moon-121639",
