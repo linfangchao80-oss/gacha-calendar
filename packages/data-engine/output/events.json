@@ -1,6 +1,6 @@
 {
   "schemaVersion": "1.0.0",
-  "generatedAt": "2026-12-28T09:28:42+08:00",
+  "generatedAt": "2026-12-28T13:24:24+08:00",
   "events": [
     {
       "id": "fgo_cn:gacha:moon-121423",
@@ -51,15 +51,6 @@
       "notes": "开始时间按当日预计维护结束时间推算，以实际开服为准。"
     },
     {
-      "id": "tot:event:tap-884137306116587740",
-      "gameId": "tot",
-      "category": "event",
-      "title": "安徽文旅联动活动「逍遥游」即将开启",
-      "startTime": "2026-12-24T11:00:00+08:00",
-      "endTime": "2026-12-31T04:00:00+08:00",
-      "sourceUrl": "https://www.taptap.cn/moment/884137306116587740"
-    },
-    {
       "id": "ggz:gacha:official-20104862",
       "gameId": "ggz",
       "category": "gacha",
@@ -85,15 +76,6 @@
       "startTime": "2026-12-01T04:00:00+08:00",
       "endTime": "2027-01-01T04:00:00+08:00",
       "notes": "国服周期推算，时间为北京时间。临时调整以游戏公告为准。"
-    },
-    {
-      "id": "ggz:event:official-20104856",
-      "gameId": "ggz",
-      "category": "event",
-      "title": "幸腹飨宴连登",
-      "startTime": "2026-12-17T04:00:00+08:00",
-      "endTime": "2027-01-01T04:00:00+08:00",
-      "sourceUrl": "https://www.benghuai.com/news/?para=1_20104856"
     },
     {
       "id": "zzz:endgame:deadly:20261218",
@@ -288,6 +270,24 @@
       "notes": "开始时间按当日预计维护结束时间推算，以实际开服为准。"
     },
     {
+      "id": "fgo_cn:gacha:moon-121639",
+      "gameId": "fgo_cn",
+      "category": "gacha",
+      "title": "新年2026推荐召唤",
+      "startTime": "2026-12-29T19:00:00+08:00",
+      "endTime": "2027-01-14T14:00:00+08:00",
+      "sourceUrl": "https://fgo.wiki/w/%E6%96%B0%E5%B9%B42026%E6%8E%A8%E8%8D%90%E5%8F%AC%E5%94%A4"
+    },
+    {
+      "id": "fgo_cn:gacha:moon-121641",
+      "gameId": "fgo_cn",
+      "category": "gacha",
+      "title": "2026年新年福袋召唤(男女区别×职阶区别)",
+      "startTime": "2026-12-29T19:00:00+08:00",
+      "endTime": "2027-01-14T14:00:00+08:00",
+      "sourceUrl": "https://fgo.wiki/w/2026%E5%B9%B4%E6%96%B0%E5%B9%B4%E7%A6%8F%E8%A2%8B%E5%8F%AC%E5%94%A4(%E7%94%B7%E5%A5%B3%E5%8C%BA%E5%88%AB%C3%97%E8%81%8C%E9%98%B6%E5%8C%BA%E5%88%AB)"
+    },
+    {
       "id": "zzz:endgame:deadly:20270101",
       "gameId": "zzz",
       "category": "endgame",
@@ -322,6 +322,24 @@
       "startTime": "2026-12-28T12:00:00+08:00",
       "endTime": "2027-01-18T00:00:00+08:00",
       "sourceUrl": "https://www.benghuai.com/news/?para=1_20104990"
+    },
+    {
+      "id": "tot:event:tap-885482857395391589",
+      "gameId": "tot",
+      "category": "event",
+      "title": "商城上新 | 「缤纷雪巷」背景礼包限时折扣",
+      "startTime": "2026-12-29T11:00:00+08:00",
+      "endTime": "2027-01-18T04:00:00+08:00",
+      "sourceUrl": "https://www.taptap.cn/moment/885482857395391589"
+    },
+    {
+      "id": "tot:event:tap-885483040334155101",
+      "gameId": "tot",
+      "category": "event",
+      "title": "「NXX特别调查」限时活动",
+      "startTime": "2026-12-29T11:00:00+08:00",
+      "endTime": "2027-01-18T04:00:00+08:00",
+      "sourceUrl": "https://www.taptap.cn/moment/885483040334155101"
     },
     {
       "id": "hi3:endgame:superstring:20270118",

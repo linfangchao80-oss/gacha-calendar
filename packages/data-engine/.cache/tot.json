@@ -1,7 +1,25 @@
 {
   "schemaVersion": "1.0.0",
-  "generatedAt": "2026-12-28T09:28:42+08:00",
+  "generatedAt": "2026-12-28T13:24:24+08:00",
   "events": [
+    {
+      "id": "tot:event:tap-885483040334155101",
+      "gameId": "tot",
+      "category": "event",
+      "title": "「NXX特别调查」限时活动",
+      "startTime": "2026-12-29T11:00:00+08:00",
+      "endTime": "2027-01-18T04:00:00+08:00",
+      "sourceUrl": "https://www.taptap.cn/moment/885483040334155101"
+    },
+    {
+      "id": "tot:event:tap-885482857395391589",
+      "gameId": "tot",
+      "category": "event",
+      "title": "商城上新 | 「缤纷雪巷」背景礼包限时折扣",
+      "startTime": "2026-12-29T11:00:00+08:00",
+      "endTime": "2027-01-18T04:00:00+08:00",
+      "sourceUrl": "https://www.taptap.cn/moment/885482857395391589"
+    },
     {
       "id": "tot:event:tap-885182339469019845",
       "gameId": "tot",
@@ -28,15 +46,6 @@
       "startTime": "2026-12-25T11:00:00+08:00",
       "endTime": "2027-01-08T11:00:00+08:00",
       "sourceUrl": "https://www.taptap.cn/moment/884868987857404685"
-    },
-    {
-      "id": "tot:event:tap-884137306116587740",
-      "gameId": "tot",
-      "category": "event",
-      "title": "安徽文旅联动活动「逍遥游」即将开启",
-      "startTime": "2026-12-24T11:00:00+08:00",
-      "endTime": "2026-12-31T04:00:00+08:00",
-      "sourceUrl": "https://www.taptap.cn/moment/884137306116587740"
     }
   ]
 }
