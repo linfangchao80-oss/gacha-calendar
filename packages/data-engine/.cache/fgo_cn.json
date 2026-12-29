@@ -1,6 +1,6 @@
 {
   "schemaVersion": "1.0.0",
-  "generatedAt": "2026-12-29T10:04:20+08:00",
+  "generatedAt": "2026-12-29T14:00:02+08:00",
   "events": [
     {
       "id": "fgo_cn:event:moon-121637",
@@ -10,15 +10,6 @@
       "startTime": "2026-12-29T19:00:00+08:00",
       "endTime": "2027-01-14T14:00:00+08:00",
       "sourceUrl": "https://fgo.wiki/w/2026%E5%B9%B4%E6%96%B0%E5%B9%B4%E7%BA%AA%E5%BF%B5%E6%B4%BB%E5%8A%A8"
-    },
-    {
-      "id": "fgo_cn:gacha:moon-121423",
-      "gameId": "fgo_cn",
-      "category": "gacha",
-      "title": "「第2部 终章」开幕！ 从者全骑推荐召唤",
-      "startTime": "2026-12-10T19:00:00+08:00",
-      "endTime": "2026-12-29T14:00:00+08:00",
-      "sourceUrl": "https://fgo.wiki/w/%E3%80%8C%E7%AC%AC2%E9%83%A8_%E7%BB%88%E7%AB%A0%E3%80%8D%E5%BC%80%E5%B9%95%EF%BC%81_%E4%BB%8E%E8%80%85%E5%85%A8%E9%AA%91%E6%8E%A8%E8%8D%90%E5%8F%AC%E5%94%A4"
     },
     {
       "id": "fgo_cn:gacha:moon-121639",
