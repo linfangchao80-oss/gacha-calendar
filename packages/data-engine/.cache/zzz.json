@@ -1,7 +1,16 @@
 {
   "schemaVersion": "1.0.0",
-  "generatedAt": "2026-12-29T21:17:34+08:00",
+  "generatedAt": "2026-12-30T01:02:13+08:00",
   "events": [
+    {
+      "id": "zzz:event:official-168552",
+      "gameId": "zzz",
+      "category": "event",
+      "title": "「满格音浪大作战」活动说明",
+      "startTime": "2026-12-23T10:00:00+08:00",
+      "endTime": "2027-01-12T04:00:00+08:00",
+      "sourceUrl": "https://zzz.mihoyo.com/news/168552"
+    },
     {
       "id": "zzz:event:official-168437",
       "gameId": "zzz",
