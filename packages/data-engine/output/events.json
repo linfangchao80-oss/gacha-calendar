@@ -1,6 +1,6 @@
 {
   "schemaVersion": "1.0.0",
-  "generatedAt": "2026-12-30T09:20:42+08:00",
+  "generatedAt": "2026-12-30T13:12:15+08:00",
   "events": [
     {
       "id": "hi3:endgame:superstring:20261228",
@@ -241,6 +241,24 @@
       "sourceUrl": "https://zzz.mihoyo.com/news/168552"
     },
     {
+      "id": "zzz:event:official-168554",
+      "gameId": "zzz",
+      "category": "event",
+      "title": "「惊喜派送中」活动说明",
+      "startTime": "2027-01-01T10:00:00+08:00",
+      "endTime": "2027-01-12T04:00:00+08:00",
+      "sourceUrl": "https://zzz.mihoyo.com/news/168554"
+    },
+    {
+      "id": "zzz:event:official-168555",
+      "gameId": "zzz",
+      "category": "event",
+      "title": "「咔嚓！热点追踪！」活动说明",
+      "startTime": "2027-01-01T10:00:00+08:00",
+      "endTime": "2027-01-12T04:00:00+08:00",
+      "sourceUrl": "https://zzz.mihoyo.com/news/168555"
+    },
+    {
       "id": "hsr:gacha:official-168449:pool2",
       "gameId": "hsr",
       "category": "gacha",
@@ -268,6 +286,15 @@
       "endTime": "2027-01-14T00:00:00+08:00",
       "sourceUrl": "https://wiki.biligame.com/blhx/2026%E5%B9%B412%E6%9C%8816%E6%97%A510:00%E6%B8%AF%E5%8C%BA%E6%94%B9%E5%BB%BA",
       "notes": "开始时间按当日预计维护结束时间推算，以实际开服为准。"
+    },
+    {
+      "id": "genshin:event:official-168561",
+      "gameId": "genshin",
+      "category": "event",
+      "title": "《原神》「雪落」音乐主题活动正式上线",
+      "startTime": "2026-12-30T12:00:00+08:00",
+      "endTime": "2027-01-14T00:00:00+08:00",
+      "sourceUrl": "https://ys.mihoyo.com/main/news/detail/168561"
     },
     {
       "id": "fgo_cn:event:moon-121637",
