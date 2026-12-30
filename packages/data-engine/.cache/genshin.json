@@ -1,6 +1,6 @@
 {
   "schemaVersion": "1.0.0",
-  "generatedAt": "2026-12-30T17:03:49+08:00",
+  "generatedAt": "2026-12-30T21:14:58+08:00",
   "events": [
     {
       "id": "genshin:event:official-168561",
@@ -19,16 +19,6 @@
       "startTime": "2026-12-23T10:00:00+08:00",
       "endTime": "2027-01-26T04:00:00+08:00",
       "sourceUrl": "https://ys.mihoyo.com/main/news/detail/168433"
-    },
-    {
-      "id": "genshin:gacha:official-168365",
-      "gameId": "genshin",
-      "category": "gacha",
-      "title": "7.3版本活动祈愿预告第一期",
-      "startTime": "2026-12-16T11:00:00+08:00",
-      "endTime": "2027-01-05T18:00:00+08:00",
-      "sourceUrl": "https://ys.mihoyo.com/main/news/detail/168365",
-      "notes": "开始时间按同日官方预计维护时长推算，以实际开服为准。"
     }
   ]
 }
