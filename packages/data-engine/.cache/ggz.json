@@ -1,24 +1,51 @@
 {
   "schemaVersion": "1.0.0",
-  "generatedAt": "2026-12-30T21:14:58+08:00",
+  "generatedAt": "2026-12-31T00:59:37+08:00",
   "events": [
     {
-      "id": "ggz:event:official-20104990",
+      "id": "ggz:event:official-20104993",
       "gameId": "ggz",
       "category": "event",
-      "title": "在这消灭迦娜就会赢",
-      "startTime": "2026-12-28T12:00:00+08:00",
+      "title": "幸腹飨宴&体力礼包",
+      "startTime": "2026-12-31T00:00:00+08:00",
       "endTime": "2027-01-18T00:00:00+08:00",
-      "sourceUrl": "https://www.benghuai.com/news/?para=1_20104990"
+      "sourceUrl": "https://www.benghuai.com/news/?para=1_20104993"
     },
     {
-      "id": "ggz:event:official-20104874",
+      "id": "ggz:event:official-20104992",
       "gameId": "ggz",
       "category": "event",
-      "title": "冬雪无眠",
-      "startTime": "2026-12-18T12:00:00+08:00",
-      "endTime": "2027-01-01T00:00:00+08:00",
-      "sourceUrl": "https://www.benghuai.com/news/?para=1_20104874"
+      "title": "幸腹飨宴",
+      "startTime": "2026-12-31T12:00:00+08:00",
+      "endTime": "2027-01-18T00:00:00+08:00",
+      "sourceUrl": "https://www.benghuai.com/news/?para=1_20104992"
+    },
+    {
+      "id": "ggz:event:official-20104962",
+      "gameId": "ggz",
+      "category": "event",
+      "title": "蔷薇预演",
+      "startTime": "2026-12-31T12:00:00+08:00",
+      "endTime": "2027-01-18T00:00:00+08:00",
+      "sourceUrl": "https://www.benghuai.com/news/?para=1_20104962"
+    },
+    {
+      "id": "ggz:event:official-20104860",
+      "gameId": "ggz",
+      "category": "event",
+      "title": "体力折扣",
+      "startTime": "2026-12-31T04:00:00+08:00",
+      "endTime": "2027-01-14T04:00:00+08:00",
+      "sourceUrl": "https://www.benghuai.com/news/?para=1_20104860"
+    },
+    {
+      "id": "ggz:gacha:official-20104865",
+      "gameId": "ggz",
+      "category": "gacha",
+      "title": "幸腹飨宴",
+      "startTime": "2026-12-31T00:00:00+08:00",
+      "endTime": "2027-01-18T00:00:00+08:00",
+      "sourceUrl": "https://www.benghuai.com/news/?para=1_20104865"
     },
     {
       "id": "ggz:gacha:official-20104864",
