@@ -1,6 +1,6 @@
 {
   "schemaVersion": "1.0.0",
-  "generatedAt": "2026-12-31T09:17:46+08:00",
+  "generatedAt": "2026-12-31T13:11:06+08:00",
   "events": [
     {
       "id": "ggz:gacha:official-20104862",
@@ -100,15 +100,6 @@
       "startTime": "2026-12-29T11:00:00+08:00",
       "endTime": "2027-01-08T04:00:00+08:00",
       "sourceUrl": "https://www.taptap.cn/moment/885182089136177317"
-    },
-    {
-      "id": "tot:gacha:tap-884868987857404685",
-      "gameId": "tot",
-      "category": "gacha",
-      "title": "轮替女神之影更新丨左然SSR【影落归声】限时返场",
-      "startTime": "2026-12-25T11:00:00+08:00",
-      "endTime": "2027-01-08T11:00:00+08:00",
-      "sourceUrl": "https://www.taptap.cn/moment/884868987857404685"
     },
     {
       "id": "hi3:event:official-167572",
