@@ -1,6 +1,6 @@
 {
   "schemaVersion": "1.0.0",
-  "generatedAt": "2026-12-31T21:13:14+08:00",
+  "generatedAt": "2027-01-01T01:01:59+08:00",
   "events": [
     {
       "id": "ggz:event:official-20104993",
@@ -39,6 +39,15 @@
       "sourceUrl": "https://www.benghuai.com/news/?para=1_20104860"
     },
     {
+      "id": "ggz:gacha:official-20104866",
+      "gameId": "ggz",
+      "category": "gacha",
+      "title": "圣诞之愿",
+      "startTime": "2027-01-01T00:00:00+08:00",
+      "endTime": "2027-01-11T00:00:00+08:00",
+      "sourceUrl": "https://www.benghuai.com/news/?para=1_20104866"
+    },
+    {
       "id": "ggz:gacha:official-20104865",
       "gameId": "ggz",
       "category": "gacha",
@@ -55,15 +64,6 @@
       "startTime": "2026-12-28T00:00:00+08:00",
       "endTime": "2027-01-08T00:00:00+08:00",
       "sourceUrl": "https://www.benghuai.com/news/?para=1_20104864"
-    },
-    {
-      "id": "ggz:gacha:official-20104862",
-      "gameId": "ggz",
-      "category": "gacha",
-      "title": "少女的心愿",
-      "startTime": "2026-12-17T00:00:00+08:00",
-      "endTime": "2027-01-01T00:00:00+08:00",
-      "sourceUrl": "https://www.benghuai.com/news/?para=1_20104862"
     }
   ]
 }
