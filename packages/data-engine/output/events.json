@@ -1,25 +1,7 @@
 {
   "schemaVersion": "1.0.0",
-  "generatedAt": "2027-01-01T01:01:59+08:00",
+  "generatedAt": "2027-01-01T04:54:06+08:00",
   "events": [
-    {
-      "id": "genshin:endgame:theater:20261201",
-      "gameId": "genshin",
-      "category": "endgame",
-      "title": "幻想真境剧诗 · 12月01日开启",
-      "startTime": "2026-12-01T04:00:00+08:00",
-      "endTime": "2027-01-01T04:00:00+08:00",
-      "notes": "国服周期推算，时间为北京时间。临时调整以游戏公告为准。"
-    },
-    {
-      "id": "zzz:endgame:deadly:20261218",
-      "gameId": "zzz",
-      "category": "endgame",
-      "title": "危局强袭战 · 12月18日开启",
-      "startTime": "2026-12-18T04:00:00+08:00",
-      "endTime": "2027-01-01T04:00:00+08:00",
-      "notes": "国服周期推算，时间为北京时间。临时调整以游戏公告为准。"
-    },
     {
       "id": "hi3:endgame:superstring:20270101",
       "gameId": "hi3",
