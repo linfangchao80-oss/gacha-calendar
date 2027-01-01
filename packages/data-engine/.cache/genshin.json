@@ -1,6 +1,6 @@
 {
   "schemaVersion": "1.0.0",
-  "generatedAt": "2027-01-01T09:26:12+08:00",
+  "generatedAt": "2027-01-01T13:14:28+08:00",
   "events": [
     {
       "id": "genshin:event:official-168561",
@@ -10,15 +10,6 @@
       "startTime": "2026-12-30T12:00:00+08:00",
       "endTime": "2027-01-14T00:00:00+08:00",
       "sourceUrl": "https://ys.mihoyo.com/main/news/detail/168561"
-    },
-    {
-      "id": "genshin:event:official-168433",
-      "gameId": "genshin",
-      "category": "event",
-      "title": "「幽境危战」活动：紊乱地脉挑战",
-      "startTime": "2026-12-23T10:00:00+08:00",
-      "endTime": "2027-01-26T04:00:00+08:00",
-      "sourceUrl": "https://ys.mihoyo.com/main/news/detail/168433"
     }
   ]
 }

@@ -1,6 +1,6 @@
 {
   "schemaVersion": "1.0.0",
-  "generatedAt": "2027-01-01T09:26:12+08:00",
+  "generatedAt": "2027-01-01T13:14:28+08:00",
   "events": [
     {
       "id": "zzz:event:official-168555",
@@ -64,15 +64,6 @@
       "startTime": "2026-12-16T10:00:00+08:00",
       "endTime": "2027-01-04T04:00:00+08:00",
       "sourceUrl": "https://zzz.mihoyo.com/news/168330"
-    },
-    {
-      "id": "zzz:event:official-167673",
-      "gameId": "zzz",
-      "category": "event",
-      "title": "「畅所欲言茶话会!」活动说明",
-      "startTime": "2026-12-09T10:00:00+08:00",
-      "endTime": "2027-01-04T04:00:00+08:00",
-      "sourceUrl": "https://zzz.mihoyo.com/news/167673"
     }
   ]
 }
