@@ -1,6 +1,6 @@
 {
   "schemaVersion": "1.0.0",
-  "generatedAt": "2027-01-02T00:57:53+08:00",
+  "generatedAt": "2027-01-02T04:53:49+08:00",
   "events": [
     {
       "id": "hi3:endgame:superstring:20270101",
@@ -501,6 +501,15 @@
       "title": "虚构叙事 · 01月11日开启",
       "startTime": "2027-01-11T04:00:00+08:00",
       "endTime": "2027-02-22T04:00:00+08:00",
+      "notes": "国服周期推算，时间为北京时间。临时调整以游戏公告为准。"
+    },
+    {
+      "id": "genshin:endgame:theater:20270201",
+      "gameId": "genshin",
+      "category": "endgame",
+      "title": "幻想真境剧诗 · 02月01日开启",
+      "startTime": "2027-02-01T04:00:00+08:00",
+      "endTime": "2027-03-01T04:00:00+08:00",
       "notes": "国服周期推算，时间为北京时间。临时调整以游戏公告为准。"
     },
     {
